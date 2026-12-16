@@ -1,0 +1,17 @@
+{
+  "name": "SonoBlock: USG Regional Anaesthesia",
+  "short_name": "SonoBlock",
+  "description": "Offline-first Ultrasound-Guided Nerve Block Reference & Cloud Sync for Anaesthesiologists",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
