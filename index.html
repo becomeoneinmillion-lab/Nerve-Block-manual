@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SonoBlock v2 | USG Regional Anaesthesia</title>
+  <title>USG Blocks Manual</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0f766e" />
   <style>
@@ -48,15 +48,11 @@
     header {
       background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 16px;
       position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between;
-      align-items: center; box-shadow: var(--shadow);
+      align-items: center; gap: 10px; box-shadow: var(--shadow);
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-badge {
-      background: var(--primary); color: #fff; font-weight: 800;
-      padding: 6px 10px; border-radius: 8px; font-size: 13px; letter-spacing: 0.5px;
-    }
-    .brand h1 { font-size: 18px; font-weight: 700; }
-    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand h1 { font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
 
     /* Buttons & Inputs */
     button {
@@ -138,28 +134,37 @@
     .kv-card small { display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
     .kv-card div { font-size: 14px; font-weight: 500; margin-top: 2px; }
 
-    /* Blank Image Upload Slot Boxes */
-    .slots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; margin-top: 12px; }
-    .upload-slot-card {
+    /* Multi-Image Category Gallery & Upload Box */
+    .category-section {
+      border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      margin-bottom: 18px; background: var(--bg);
+    }
+    .category-header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 8px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+    }
+    .category-header h5 { font-size: 14.5px; font-weight: 700; color: var(--text); }
+    .category-header p { font-size: 12px; color: var(--text-muted); }
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+    .add-more-box {
+      min-height: 195px; border: 2px dashed var(--border); border-radius: 10px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 16px; cursor: pointer; color: var(--text-muted);
+      background: var(--surface); transition: 0.15s;
+    }
+    .add-more-box:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+    .img-item-card {
       border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
       overflow: hidden; display: flex; flex-direction: column;
     }
-    .slot-header {
-      padding: 8px 12px; background: var(--surface-alt); border-bottom: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700;
+    .img-preview-box {
+      height: 175px; background: #000; display: flex; align-items: center; justify-content: center;
     }
-    .blank-dropzone {
-      height: 210px; border: 2px dashed var(--border); margin: 12px; border-radius: 8px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; padding: 16px; cursor: pointer; color: var(--text-muted);
-      background: var(--bg); transition: 0.15s;
+    .img-preview-box img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+    .img-item-footer {
+      padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--border);
     }
-    .blank-dropzone:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
-    .slot-preview-box {
-      height: 220px; background: #000; display: flex; align-items: center; justify-content: center; position: relative;
-    }
-    .slot-preview-box img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
-    .slot-footer { padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; gap: 6px; border-top: 1px solid var(--border); }
+    .img-caption { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* Video Gallery */
     .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; margin-top: 12px; }
@@ -192,18 +197,22 @@
       box-shadow: 0 4px 12px rgba(0,0,0,0.25); z-index: 300; display: none;
     }
     .hidden { display: none !important; }
+    @media (max-width: 600px) {
+      #offlineStatus { display: none; }
+      .brand h1 { font-size: 15.5px; }
+    }
   </style>
 </head>
 <body>
 
 <header>
   <div class="brand" onclick="showListView()" style="cursor:pointer;">
-    <div class="brand-badge">USG-RA</div>
-    <h1>SonoBlock <small style="font-size:12px; color:var(--text-muted); font-weight:500;">v2.0</small></h1>
+    <h1 id="appHeaderTitle">USG Blocks Manual</h1>
   </div>
   <div class="header-actions">
     <span id="offlineStatus" style="font-size:12px; font-weight:700; color:var(--success);">● Offline Ready</span>
-    <button onclick="openCloudModal()">☁️ Cloud & Sync</button>
+    <button onclick="openSettingsModal()" title="Settings">⚙️ Settings</button>
+    <button onclick="openCloudModal()" title="Cloud & Sync">☁️ Sync</button>
     <button onclick="toggleTheme()" id="themeBtn" title="Toggle Light/Dark Mode">🌙</button>
   </div>
 </header>
@@ -259,7 +268,7 @@
         <div class="tab active" onclick="switchTab('tabAnatomy', this)">1. Anatomy & Indications</div>
         <div class="tab" onclick="switchTab('tabPosition', this)">2. Positioning & Ergonomics</div>
         <div class="tab" onclick="switchTab('tabSono', this)">3. Sonoanatomy & Trajectory</div>
-        <div class="tab" onclick="switchTab('tabVisuals', this)">4. Image Uploads & USG Videos</div>
+        <div class="tab" onclick="switchTab('tabVisuals', this)">4. All Images & USG Videos</div>
         <div class="tab" onclick="switchTab('tabSafety', this)">5. Pitfalls & Complications</div>
       </div>
 
@@ -267,47 +276,47 @@
       <div id="tabAnatomy" class="tab-content active">
         <div id="detAnatomyContent"></div>
         <hr style="border:0; border-top:1px solid var(--border); margin:16px 0;" />
-        <h4>Anatomical Illustration Upload</h4>
-        <div class="slots-grid" id="slotAnatomyContainer"></div>
+        <div id="slotAnatomyContainer"></div>
       </div>
 
       <!-- TAB 2: POSITIONING & ERGONOMICS -->
       <div id="tabPosition" class="tab-content">
         <div id="detPositionContent"></div>
         <hr style="border:0; border-top:1px solid var(--border); margin:16px 0;" />
-        <h4>Patient Positioning & Ergonomics Photo Upload</h4>
-        <div class="slots-grid" id="slotErgonomicsContainer"></div>
+        <div id="slotErgonomicsContainer"></div>
       </div>
 
       <!-- TAB 3: SONOANATOMY & TRAJECTORY -->
       <div id="tabSono" class="tab-content">
         <div id="detSonoContent"></div>
         <hr style="border:0; border-top:1px solid var(--border); margin:16px 0;" />
-        <h4>Raw USG, Labeled USG & Needle Trajectory Uploads</h4>
-        <div class="slots-grid" id="slotUsgContainer"></div>
+        <div id="slotUsgContainer"></div>
       </div>
 
-      <!-- TAB 4: ALL 5 VISUAL SLOTS + VIDEO LOOPS -->
+      <!-- TAB 4: ALL 5 MULTI-IMAGE CATEGORIES + MULTIPLE VIDEOS -->
       <div id="tabVisuals" class="tab-content">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
           <div>
-            <h4>All 5 Block Image Slots (Offline + Drive Sync)</h4>
-            <p style="font-size:12.5px; color:var(--text-muted);">Tap any blank upload box to attach an image from your device. Automatically cached offline.</p>
+            <h4>Multi-Image Galleries (Unlimited Images per Category)</h4>
+            <p style="font-size:12.5px; color:var(--text-muted);">Select one or multiple images at once per category. Stored offline on phone & synced to Drive.</p>
           </div>
           <label style="font-size:12.5px; font-weight:600; display:flex; align-items:center; gap:6px; cursor:pointer;">
             <input type="checkbox" id="autoSyncDriveToggle" style="width:auto;" checked />
             Auto-upload images to Google Drive
           </label>
         </div>
-        <div class="slots-grid" id="allSlotsContainer"></div>
+        <div id="allSlotsContainer"></div>
 
         <hr style="border:0; border-top:1px solid var(--border); margin: 22px 0 14px;" />
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <div>
             <h4>USG Scanning Video Clips & Drive/YouTube Links</h4>
-            <p style="font-size:12.5px; color:var(--text-muted);">Upload short MP4 loops (&lt;20MB) for offline OR playback or link Drive videos.</p>
+            <p style="font-size:12.5px; color:var(--text-muted);">Add multiple short MP4 loops (&lt;20MB each for offline OR playback) or multiple Drive/YouTube video links.</p>
           </div>
-          <button class="primary sm" onclick="openVideoModal()">+ Add USG Video</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="primary sm" onclick="openVideoModal('video_file')">+ Upload Video File(s)</button>
+            <button class="accent sm" onclick="openVideoModal('video_link')">+ Add Video Link</button>
+          </div>
         </div>
         <div class="media-grid" id="videoGrid"></div>
       </div>
@@ -320,8 +329,41 @@
   </div>
 </div>
 
-<!-- Hidden shared file input for the 5 blank image upload slots -->
-<input type="file" id="slotImagePicker" accept="image/*" class="hidden" onchange="handleSlotFileSelected(event)" />
+<!-- Hidden multi-file picker for image categories -->
+<input type="file" id="slotImagePicker" accept="image/*" multiple class="hidden" onchange="handleSlotFilesSelected(event)" />
+
+<!-- MODAL: USER SETTINGS -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Settings</h3>
+      <button class="sm" onclick="closeModal('settingsModal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Your Name (Displayed in Top Bar)</label>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span style="font-weight:700; font-size:15px;">Dr.</span>
+        <input type="text" id="userDoctorNameInput" placeholder="Enter your name (e.g., Naveenkumar)" />
+      </div>
+      <small style="color:var(--text-muted); display:block; margin-top:6px;">
+        Top bar will display as: <strong id="headerPreviewText">USG Blocks Manual</strong>
+      </small>
+    </div>
+
+    <div class="form-group" style="margin-top:16px;">
+      <label>Display Theme</label>
+      <select id="settingsThemeSelect">
+        <option value="light">Light Mode (High-Contrast OR Daylight)</option>
+        <option value="dark">Dark Mode (Low-Light Block Room)</option>
+      </select>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:18px;">
+      <button onclick="closeModal('settingsModal')">Cancel</button>
+      <button class="primary" onclick="saveUserSettings()">Save Settings</button>
+    </div>
+  </div>
+</div>
 
 <!-- MODAL: ADD / EDIT BLOCK TEXT -->
 <div class="modal-backdrop" id="editorModal">
@@ -438,28 +480,32 @@
   </div>
 </div>
 
-<!-- MODAL: ADD USG VIDEO (BINARY OR DRIVE/YOUTUBE LINK) -->
+<!-- MODAL: ADD MULTIPLE USG VIDEOS (BINARY OR DRIVE/YOUTUBE LINKS) -->
 <div class="modal-backdrop" id="videoModal">
   <div class="modal">
     <div class="modal-header">
-      <h3>Add USG Video Clip or Link</h3>
+      <h3>Add USG Video(s) to Block</h3>
       <button class="sm" onclick="closeModal('videoModal')">✕</button>
-    </div>
-    <div class="form-group">
-      <label>Video Title / Landmark Description *</label>
-      <input type="text" id="videoTitle" placeholder="e.g., Corner Pocket Hydrodissection Loop" />
     </div>
     <div class="form-group">
       <label>Video Source</label>
       <select id="videoSourceType" onchange="toggleVideoInputs()">
-        <option value="video_file">Upload Short Video File (&lt;20MB Stored Offline + Drive)</option>
+        <option value="video_file">Upload Short Video File(s) (&lt;20MB Stored Offline + Drive)</option>
         <option value="video_link">Paste Google Drive / YouTube / MP4 Video Link</option>
       </select>
     </div>
 
+    <div class="form-group" id="videoTitleGroup">
+      <label>Video Title / Landmark Description</label>
+      <input type="text" id="videoTitle" placeholder="e.g., Corner Pocket Hydrodissection Loop" />
+    </div>
+
     <div class="form-group" id="videoFileGroup">
-      <label>Select Video File (MP4 / WebM / MOV)</label>
-      <input type="file" id="videoFileInput" accept="video/*" />
+      <label>Select One or Multiple Video Files (MP4 / WebM / MOV)</label>
+      <input type="file" id="videoFileInput" accept="video/*" multiple />
+      <small style="color:var(--text-muted); display:block; margin-top:4px;">
+        You can select multiple video clips at once. Each clip is cached offline in IndexedDB.
+      </small>
     </div>
 
     <div class="form-group hidden" id="videoUrlGroup">
@@ -467,16 +513,16 @@
       <input type="url" id="videoUrlInput" placeholder="https://drive.google.com/file/d/..." />
     </div>
 
-    <div class="form-group">
+    <div class="form-group" id="videoDriveCheckGroup">
       <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
         <input type="checkbox" id="videoUploadToDrive" style="width:auto;" checked />
-        Upload short binary video to Google Drive via Apps Script
+        Upload short binary video(s) to Google Drive via Apps Script
       </label>
     </div>
 
     <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
       <button onclick="closeModal('videoModal')">Cancel</button>
-      <button class="primary" onclick="saveVideoItem()">Save Video</button>
+      <button class="primary" onclick="saveVideoItem()">Save Video(s)</button>
     </div>
   </div>
 </div>
@@ -525,7 +571,7 @@
       <button onclick="saveCloudSettings()">💾 Save Settings</button>
       <button class="primary" onclick="pullFromCloud()">⬇️ Pull & Sync to Phone</button>
       <button class="accent" onclick="pushAllToCloud()">⬆️ Push All Blocks to Cloud</button>
-      <button class="sm" onclick="resetToDefaultDatabase()" style="margin-left:auto;">↻ Restore 37 Default Blocks</button>
+      <button class="sm" onclick="resetToDefaultDatabase()" style="margin-left:auto;">↻ Restore Default Blocks</button>
     </div>
   </div>
 </div>
@@ -539,20 +585,20 @@
 
 <script>
 // ============================================================================
-// 1. CONFIGURATION & IMAGE SLOT DEFINITIONS
+// 1. CONFIGURATION & MULTI-IMAGE CATEGORY DEFINITIONS
 // ============================================================================
 const DEVELOPER_CENTRAL_GAS_URL = "https://script.google.com/macros/s/YOUR_DEPLOYED_SCRIPT_ID/exec";
 
-const IMAGE_SLOTS = [
-  { key: "anatomical_illustration_url", label: "1. Anatomical Illustration", desc: "Upload brachial/lumbar plexus or fascial anatomy diagram" },
-  { key: "ergonomics_image_url", label: "2. Patient Positioning & Ergonomics", desc: "Upload patient posture, probe placement & screen setup photo" },
-  { key: "raw_usg_image_url", label: "3. Raw USG Sonoanatomy", desc: "Upload unannotated baseline ultrasound image" },
-  { key: "labeled_usg_image_url", label: "4. Labeled USG Sonoanatomy", desc: "Upload annotated ultrasound image showing nerves, vessels & muscles" },
-  { key: "needle_position_image_url", label: "5. Needle Trajectory & Spread", desc: "Upload in-plane needle path & local anaesthetic spread image" }
+const IMAGE_CATEGORIES = [
+  { key: "anatomical_illustration", label: "1. Anatomical Illustrations", desc: "Upload multiple anatomy diagrams, dermatome maps & cross-sections" },
+  { key: "ergonomics_image", label: "2. Patient Positioning & Ergonomics", desc: "Upload patient posture, probe placement & screen setup photos" },
+  { key: "raw_usg_image", label: "3. Raw USG Sonoanatomy", desc: "Upload unannotated baseline ultrasound images" },
+  { key: "labeled_usg_image", label: "4. Labeled USG Sonoanatomy", desc: "Upload annotated ultrasound images showing nerves, vessels & muscles" },
+  { key: "needle_position_image", label: "5. Needle Trajectory & Spread", desc: "Upload in-plane needle paths & local anaesthetic spread images" }
 ];
 
 // ============================================================================
-// 2. COMPLETE 37-BLOCK SCHEMA v2.0.0 CLINICAL DATASET
+// 2. COMPLETE CLINICAL DATASET
 // ============================================================================
 const DEFAULT_BLOCKS = [
   {
@@ -611,13 +657,7 @@ const DEFAULT_BLOCKS = [
       "Vertebral artery injection (immediate seizure/LAST)",
       "Total spinal or epidural spread if needle advances medially toward intervertebral foramen"
     ],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -664,13 +704,7 @@ const DEFAULT_BLOCKS = [
       "Vascular puncture (transverse cervical or subclavian branches)",
       "Suprascapular nerve injury if needle enters laterally during takeoff"
     ],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -722,13 +756,7 @@ const DEFAULT_BLOCKS = [
       "Subclavian artery puncture / hematoma",
       "Horner syndrome"
     ],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -781,13 +809,7 @@ const DEFAULT_BLOCKS = [
       "Pneumothorax (if needle directed too medially toward chest wall)",
       "Local anesthetic systemic toxicity (LAST) due to high vascularity"
     ],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -836,13 +858,7 @@ const DEFAULT_BLOCKS = [
       "Intercostobrachial (T2) and medial brachial cutaneous nerves"
     ],
     "complications": ["Intravascular injection / LAST (numerous superficial axillary veins)", "Hematoma (compressible site)"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -888,13 +904,7 @@ const DEFAULT_BLOCKS = [
       "Cutaneous skin over shoulder (supraclavicular and axillary nerves)"
     ],
     "complications": ["Pneumothorax (if needle passes through suprascapular notch)", "Suprascapular artery puncture"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -939,13 +949,7 @@ const DEFAULT_BLOCKS = [
     ],
     "expected_sparing": ["Superior/posterior shoulder joint (requires suprascapular nerve block)"],
     "complications": ["Posterior circumflex humeral artery puncture / LAST"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -984,13 +988,7 @@ const DEFAULT_BLOCKS = [
     "common_mistakes": ["Confusing intramuscular tendinous septa inside coracobrachialis with the nerve (trace proximally/distally to confirm)"],
     "expected_sparing": ["All other upper extremity nerve territories"],
     "complications": ["Biceps/brachialis motor weakness", "Direct needle trauma if injected intraneurally"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -1030,13 +1028,7 @@ const DEFAULT_BLOCKS = [
     "common_mistakes": ["Blocking too distally in mid-forearm when deep motor/articular branch (posterior interosseous nerve) coverage is needed for wrist bone surgery"],
     "expected_sparing": ["Palmar hand and medial digits (median and ulnar territories)"],
     "complications": ["Radial artery or deep brachial artery puncture", "Wrist drop (if blocked above the elbow)"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -1083,13 +1075,7 @@ const DEFAULT_BLOCKS = [
       "Median nerve neuropathy (avoid high-pressure intraneural injection in tight fascial planes)",
       "Puncture of persistent median artery"
     ],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -1130,13 +1116,7 @@ const DEFAULT_BLOCKS = [
     ],
     "expected_sparing": ["Lateral 3.5 digits (median and radial nerves)"],
     "complications": ["Ulnar artery puncture / hematoma", "Ulnar neuropathy (never block inside the tight cubital tunnel at the elbow)"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -1180,13 +1160,7 @@ const DEFAULT_BLOCKS = [
       "Obturator nerve (medial thigh/hip joint) and lateral femoral cutaneous nerve"
     ],
     "complications": ["Quadriceps weakness and fall risk", "Femoral artery/vein puncture", "Femoral nerve injury if injected intraneurally"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -1227,13 +1201,7 @@ const DEFAULT_BLOCKS = [
     ],
     "expected_sparing": ["Obturator nerve (frequently spared compared to suprainguinal approach)", "Sciatic nerve territory"],
     "complications": ["LAST (high volume required)", "Quadriceps weakness / fall risk"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -1284,13 +1252,7 @@ const DEFAULT_BLOCKS = [
       "Quadriceps motor weakness",
       "Peritoneal or bowel puncture if needle advances too deeply/medially"
     ],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -1331,13 +1293,7 @@ const DEFAULT_BLOCKS = [
     "common_mistakes": ["Missing anatomical variations where the LFCN exits lateral to or over the ASIS, or splits into multiple small branches distally"],
     "expected_sparing": ["Anterior and medial thigh, deep hip/femur structures"],
     "complications": ["Rare inadvertent femoral nerve block if excessive volume (> 15 mL) tracks medially"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -1378,13 +1334,7 @@ const DEFAULT_BLOCKS = [
     "common_mistakes": ["Blocking only the anterior division in the distal approach (fails to abolish adductor magnus contraction during TURBT)"],
     "expected_sparing": ["Anterior and lateral thigh"],
     "complications": ["Obturator vessel puncture / hematoma", "Adductor muscle weakness"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -1430,13 +1380,7 @@ const DEFAULT_BLOCKS = [
       "Inadvertent quadriceps weakness if > 20 mL used or if injected superficial to psoas tendon",
       "Lateral femoral cutaneous nerve injury along lateral needle entry path"
     ],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -1481,13 +1425,7 @@ const DEFAULT_BLOCKS = [
     ],
     "expected_sparing": ["Posterior knee capsule (requires iPACK block)", "Lateral and posterior leg/foot (sciatic territory)"],
     "complications": ["Femoral artery or vein puncture", "Proximal spread causing quadriceps weakness if > 20 mL injected"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -1528,13 +1466,7 @@ const DEFAULT_BLOCKS = [
     ],
     "expected_sparing": ["Anterior and medial knee (requires adductor canal block)"],
     "complications": ["Common peroneal nerve block (foot drop) if injected too far laterally or too distally", "Popliteal artery/vein puncture"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -1572,13 +1504,7 @@ const DEFAULT_BLOCKS = [
     "common_mistakes": ["Attempting to block the inferior lateral genicular nerve (close proximity to the common peroneal nerve at the fibular head risks foot drop)"],
     "expected_sparing": ["Posterior knee capsule (requires iPACK)"],
     "complications": ["Genicular artery puncture / hemarthrosis", "Foot drop if inferior lateral genicular nerve is targeted near fibular head"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -1619,13 +1545,7 @@ const DEFAULT_BLOCKS = [
     ],
     "expected_sparing": ["Posterior femoral cutaneous nerve (often separates above this level)", "Femoral, obturator, and saphenous nerves"],
     "complications": ["Femoral vessel puncture along anterior entry path", "Sciatic nerve injury"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -1665,13 +1585,7 @@ const DEFAULT_BLOCKS = [
     "common_mistakes": ["Failing to tilt the probe caudally to overcome strong sciatic nerve anisotropy"],
     "expected_sparing": ["Saphenous nerve (medial leg/ankle) and femoral/obturator nerves"],
     "complications": ["Inferior gluteal artery puncture", "Sciatic neuropathy"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -1717,13 +1631,7 @@ const DEFAULT_BLOCKS = [
       "Sciatic nerve neuropathy (higher risk if injected intraneurally)",
       "Popliteal vessel puncture"
     ],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -1768,13 +1676,7 @@ const DEFAULT_BLOCKS = [
       "Posterior tibial artery/vein puncture",
       "Compartment pressure neuropathy if large volume (> 10 mL) injected under tight flexor retinaculum"
     ],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -1813,13 +1715,7 @@ const DEFAULT_BLOCKS = [
     "common_mistakes": ["Compressing the small anterior tibial artery with excessive probe pressure"],
     "expected_sparing": ["Rest of dorsum of foot and plantar foot"],
     "complications": ["Anterior tibial / dorsalis pedis artery puncture"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -1865,13 +1761,7 @@ const DEFAULT_BLOCKS = [
     ],
     "expected_sparing": ["Deep osseous and plantar structures (requires tibial and deep peroneal blocks)"],
     "complications": ["Superficial vein puncture / ecchymosis"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -1917,13 +1807,7 @@ const DEFAULT_BLOCKS = [
       "Inadvertent epidural or total spinal anesthesia",
       "Vascular puncture / LAST"
     ],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -1969,13 +1853,7 @@ const DEFAULT_BLOCKS = [
       "LAST (high vascularity of paraspinal muscles)",
       "Rare epidural or contralateral spread with high volumes"
     ],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -2017,13 +1895,7 @@ const DEFAULT_BLOCKS = [
     ],
     "expected_sparing": ["Adjacent dermatomes unless multilevel injections are performed"],
     "complications": ["LAST (highest peak plasma concentrations per mg injected)", "Pneumothorax (~1%)"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -2068,13 +1940,7 @@ const DEFAULT_BLOCKS = [
     ],
     "expected_sparing": ["Anterior cutaneous branches of intercostal nerves (medial/parasternal breast — requires PIF or transversus thoracis block)"],
     "complications": ["Pneumothorax", "Thoracoacromial artery puncture / hematoma", "LAST"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -2115,13 +1981,7 @@ const DEFAULT_BLOCKS = [
     ],
     "expected_sparing": ["Parasternal/medial chest wall (anterior cutaneous branches of intercostal nerves)"],
     "complications": ["Pneumothorax", "Winged scapula (transient long thoracic nerve motor block)", "LAST"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -2160,13 +2020,7 @@ const DEFAULT_BLOCKS = [
     "common_mistakes": ["Puncturing the internal mammary artery or pleura/pericardium during deeper TTMP approach (PIF avoids crossing the intercostal space)"],
     "expected_sparing": ["Lateral chest wall and axilla"],
     "complications": ["Internal mammary artery laceration / mediastinal hematoma", "Pneumothorax / pneumopericardium", "LAST (bilateral blocks)"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -2213,13 +2067,7 @@ const DEFAULT_BLOCKS = [
       "Intraperitoneal injection, bowel perforation, or liver/spleen laceration",
       "Transient femoral nerve palsy (if injected too posteriorly/deeply along fascia iliaca)"
     ],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -2267,13 +2115,7 @@ const DEFAULT_BLOCKS = [
       "Renal or retroperitoneal hematoma",
       "LAST (careful dosing in bilateral blocks)"
     ],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -2316,13 +2158,7 @@ const DEFAULT_BLOCKS = [
     ],
     "expected_sparing": ["Lateral abdominal wall and visceral pain"],
     "complications": ["Epigastric artery puncture / rectus sheath hematoma", "Peritoneal or bowel perforation"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -2364,13 +2200,7 @@ const DEFAULT_BLOCKS = [
     ],
     "expected_sparing": ["Genital branch of genitofemoral nerve (spermatic cord/sac traction pain during hernia repair — often requires surgical local infiltration)"],
     "complications": ["Transient femoral nerve palsy (2–5% incidence; caution prior to ambulation)", "Bowel perforation or pelvic hematoma"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -2408,13 +2238,7 @@ const DEFAULT_BLOCKS = [
     "common_mistakes": ["Advancing between the ribs into the intercostal space (keep rib cortex as osseous backstop)"],
     "expected_sparing": ["Infraumbilical dermatomes (T11–L1) and visceral pain"],
     "complications": ["Pneumothorax (rare if needle stays superficial to ribs)", "LAST (bilateral high-volume injections)"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -2452,13 +2276,7 @@ const DEFAULT_BLOCKS = [
     "common_mistakes": ["Injecting too laterally near the sciatic nerve (causes lower extremity motor block)"],
     "expected_sparing": ["Anterior vulva/scrotum (ilioinguinal and genitofemoral nerves)"],
     "complications": ["Internal pudendal artery puncture / hematoma", "Transient sciatic nerve block"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -2497,13 +2315,7 @@ const DEFAULT_BLOCKS = [
     "common_mistakes": ["Advancing through the prevertebral fascia (converts block into a deep cervical plexus / interscalene block with phrenic nerve palsy)"],
     "expected_sparing": ["Deep neck musculature and carotid sheath visceral traction"],
     "complications": ["External jugular vein puncture", "Phrenic nerve paresis or recurrent laryngeal nerve block if injected too deeply"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -2545,13 +2357,7 @@ const DEFAULT_BLOCKS = [
       "Intrathecal or epidural spread",
       "Ipsilateral phrenic nerve palsy (contraindicated in severe contralateral lung disease)"
     ],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -2599,13 +2405,7 @@ const DEFAULT_BLOCKS = [
       "Esophageal perforation (higher risk on left side)",
       "Recurrent laryngeal or phrenic nerve palsy"
     ],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -2644,13 +2444,7 @@ const DEFAULT_BLOCKS = [
     "common_mistakes": ["Advancing deep to the obliquus capitis inferior muscle (risks vertebral artery puncture or intrathecal injection through the atlantoaxial membrane)"],
     "expected_sparing": ["Lateral scalp (lesser occipital and auriculotemporal nerves)"],
     "complications": ["Vertebral artery puncture / LAST", "Subarachnoid injection if advanced deep to OCI"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -2689,13 +2483,7 @@ const DEFAULT_BLOCKS = [
     "common_mistakes": ["Directing needle too superiorly/medially into the inferior orbital fissure (causes transient diplopia/blindness)"],
     "expected_sparing": ["Ophthalmic (V1) and mandibular (V3) territories"],
     "complications": ["Maxillary artery puncture / cheek hematoma", "Transient orbital nerve block (diplopia/ptosis) via inferior orbital fissure spread"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -2735,13 +2523,7 @@ const DEFAULT_BLOCKS = [
     "common_mistakes": ["Advancing the needle inside the bony foramen (causes nerve compression/ischemic injury or intra-orbital spread)"],
     "expected_sparing": ["Contralateral hemiface and deeper intraoral/palatal mucosa"],
     "complications": ["Local hematoma / ecchymosis", "Direct nerve trauma if injected inside foramen"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -2779,13 +2561,7 @@ const DEFAULT_BLOCKS = [
     "common_mistakes": ["Advancing too deeply through the pre-epiglottic space into the airway lumen"],
     "expected_sparing": ["Oropharynx/posterior tongue (glossopharyngeal nerve) and infraglottic trachea (recurrent laryngeal nerve)"],
     "complications": ["Superior laryngeal artery puncture / hematoma", "Transient dysphagia / aspiration risk until block resolves"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -2827,13 +2603,7 @@ const DEFAULT_BLOCKS = [
     ],
     "expected_sparing": ["Unilateral or patchy epidural spread if catheter migrates laterally"],
     "complications": ["Post-dural puncture headache (PDPH)", "High spinal / hypotension", "Epidural hematoma / abscess"],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   },
   {
@@ -2882,13 +2652,7 @@ const DEFAULT_BLOCKS = [
       "Intravascular injection into epidural venous plexus / LAST",
       "Intraosseous injection into soft sacral marrow"
     ],
-    "visual_asset_placeholders": {
-      "ergonomics_image_url": "",
-      "raw_usg_image_url": "",
-      "labeled_usg_image_url": "",
-      "needle_position_image_url": "",
-      "anatomical_illustration_url": ""
-    },
+    "visual_assets": {},
     "videos": []
   }
 ];
@@ -2896,13 +2660,13 @@ const DEFAULT_BLOCKS = [
 // ============================================================================
 // 3. INDEXEDDB OFFLINE STORAGE ENGINE
 // ============================================================================
-const DB_NAME = "RegionalBlocksDB_v2";
+const DB_NAME = "USGBlocksManualDB";
 const DB_VERSION = 1;
 let db = null;
 let allBlocks = [];
 let currentFilter = "All";
 let currentBlockId = null;
-let pendingSlotKey = null;
+let pendingCategoryKey = null;
 
 function initDB() {
   return new Promise((resolve, reject) => {
@@ -2970,16 +2734,15 @@ function dbDeleteBlob(blobKey) {
 }
 
 // ============================================================================
-// 4. INITIALIZATION & NAVIGATION
+// 4. INITIALIZATION, USER SETTINGS & NAVIGATION
 // ============================================================================
 window.addEventListener("DOMContentLoaded", async () => {
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(console.error);
   }
 
-  const savedTheme = localStorage.getItem("sonoblock_theme") || "light";
-  document.documentElement.setAttribute("data-theme", savedTheme);
-  document.getElementById("themeBtn").textContent = savedTheme === "dark" ? "☀️" : "🌙";
+  applySavedTheme();
+  applyHeaderTitle();
 
   updateOnlineStatus();
   window.addEventListener("online", updateOnlineStatus);
@@ -2996,7 +2759,57 @@ window.addEventListener("DOMContentLoaded", async () => {
   allBlocks = stored;
   loadCloudSettingsToUI();
   renderBlockList();
+
+  document.getElementById("userDoctorNameInput")?.addEventListener("input", e => {
+    const val = e.target.value.trim();
+    document.getElementById("headerPreviewText").textContent = val
+      ? `Dr. ${val}'s USG Block manual`
+      : "USG Blocks Manual";
+  });
 });
+
+function applyHeaderTitle() {
+  const docName = (localStorage.getItem("usg_manual_doctor_name") || "").trim();
+  const titleText = docName ? `Dr. ${docName}'s USG Block manual` : "USG Blocks Manual";
+  document.getElementById("appHeaderTitle").textContent = titleText;
+  document.title = titleText;
+}
+
+function applySavedTheme() {
+  const savedTheme = localStorage.getItem("usg_manual_theme") || "light";
+  document.documentElement.setAttribute("data-theme", savedTheme);
+  document.getElementById("themeBtn").textContent = savedTheme === "dark" ? "☀️" : "🌙";
+}
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute("data-theme");
+  const next = current === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  localStorage.setItem("usg_manual_theme", next);
+  document.getElementById("themeBtn").textContent = next === "dark" ? "☀️" : "🌙";
+}
+
+function openSettingsModal() {
+  const docName = localStorage.getItem("usg_manual_doctor_name") || "";
+  const theme = localStorage.getItem("usg_manual_theme") || "light";
+  document.getElementById("userDoctorNameInput").value = docName;
+  document.getElementById("settingsThemeSelect").value = theme;
+  document.getElementById("headerPreviewText").textContent = docName.trim()
+    ? `Dr. ${docName.trim()}'s USG Block manual`
+    : "USG Blocks Manual";
+  openModal("settingsModal");
+}
+
+function saveUserSettings() {
+  const docName = document.getElementById("userDoctorNameInput").value.trim();
+  const theme = document.getElementById("settingsThemeSelect").value;
+  localStorage.setItem("usg_manual_doctor_name", docName);
+  localStorage.setItem("usg_manual_theme", theme);
+  applyHeaderTitle();
+  applySavedTheme();
+  closeModal("settingsModal");
+  showToast("✅ Settings saved.");
+}
 
 function updateOnlineStatus() {
   const el = document.getElementById("offlineStatus");
@@ -3007,14 +2820,6 @@ function updateOnlineStatus() {
     el.textContent = "● Offline Mode";
     el.style.color = "var(--warning)";
   }
-}
-
-function toggleTheme() {
-  const current = document.documentElement.getAttribute("data-theme");
-  const next = current === "dark" ? "light" : "dark";
-  document.documentElement.setAttribute("data-theme", next);
-  localStorage.setItem("sonoblock_theme", next);
-  document.getElementById("themeBtn").textContent = next === "dark" ? "☀️" : "🌙";
 }
 
 function showToast(msg, duration = 3200) {
@@ -3032,6 +2837,15 @@ function setRegionFilter(region, el) {
   renderBlockList();
 }
 
+function getBlockTotalImages(blk) {
+  const assets = blk.visual_assets || {};
+  let total = 0;
+  for (const cat of IMAGE_CATEGORIES) {
+    total += (assets[cat.key] || []).length;
+  }
+  return total;
+}
+
 function renderBlockList() {
   document.getElementById("countAll").textContent = allBlocks.length;
   const query = document.getElementById("searchInput").value.toLowerCase().trim();
@@ -3042,8 +2856,7 @@ function renderBlockList() {
     const matchesRegion = (currentFilter === "All" || b.region === currentFilter);
     if (!matchesRegion) return false;
     if (!query) return true;
-    const blobText = JSON.stringify(b).toLowerCase();
-    return blobText.includes(query);
+    return JSON.stringify(b).toLowerCase().includes(query);
   });
 
   if (filtered.length === 0) {
@@ -3052,8 +2865,7 @@ function renderBlockList() {
   }
 
   filtered.forEach(b => {
-    const placeholders = b.visual_asset_placeholders || {};
-    const uploadedImagesCount = IMAGE_SLOTS.filter(s => placeholders[s.key]).length;
+    const imgCount = getBlockTotalImages(b);
     const videoCount = (b.videos || []).length;
     const probe = b.ergonomics_and_setup?.probe_selection || "-";
     const vol = b.needle_trajectory_and_dosing?.optimal_volume || "-";
@@ -3072,7 +2884,7 @@ function renderBlockList() {
       </div>
       <div class="card-meta">
         <span>💉 ${escapeHtml(vol.split('(')[0].trim())}</span>
-        <span>🖼️ ${uploadedImagesCount}/5 | 🎞️ ${videoCount}</span>
+        <span>🖼️ ${imgCount} | 🎞️ ${videoCount}</span>
       </div>
     `;
     grid.appendChild(card);
@@ -3087,7 +2899,7 @@ function showListView() {
 }
 
 // ============================================================================
-// 5. DETAIL VIEW & 5 BLANK IMAGE UPLOAD BOXES
+// 5. DETAIL VIEW & MULTI-IMAGE GALLERIES PER CATEGORY
 // ============================================================================
 async function openBlockDetail(id) {
   const blk = allBlocks.find(b => b.id === id);
@@ -3148,7 +2960,7 @@ async function openBlockDetail(id) {
   document.getElementById("listView").classList.add("hidden");
   document.getElementById("detailView").classList.remove("hidden");
 
-  await renderAllImageSlots(blk);
+  await renderAllImageCategories(blk);
   await renderVideoGallery(blk);
 }
 
@@ -3165,129 +2977,160 @@ function switchTab(tabId, el) {
   document.getElementById(tabId).classList.add("active");
 }
 
-// Render the 5 dedicated blank upload boxes (both in their contextual tabs and in Tab 4)
-async function renderAllImageSlots(blk) {
-  blk.visual_asset_placeholders = blk.visual_asset_placeholders || {};
+// Render multi-image galleries for all 5 categories
+async function renderAllImageCategories(blk) {
+  blk.visual_assets = blk.visual_assets || {};
 
-  const containers = {
-    anatomical_illustration_url: [document.getElementById("slotAnatomyContainer"), document.getElementById("allSlotsContainer")],
-    ergonomics_image_url: [document.getElementById("slotErgonomicsContainer"), document.getElementById("allSlotsContainer")],
-    raw_usg_image_url: [document.getElementById("slotUsgContainer"), document.getElementById("allSlotsContainer")],
-    labeled_usg_image_url: [document.getElementById("slotUsgContainer"), document.getElementById("allSlotsContainer")],
-    needle_position_image_url: [document.getElementById("slotUsgContainer"), document.getElementById("allSlotsContainer")]
+  const targetMap = {
+    anatomical_illustration: [document.getElementById("slotAnatomyContainer"), document.getElementById("allSlotsContainer")],
+    ergonomics_image: [document.getElementById("slotErgonomicsContainer"), document.getElementById("allSlotsContainer")],
+    raw_usg_image: [document.getElementById("slotUsgContainer"), document.getElementById("allSlotsContainer")],
+    labeled_usg_image: [document.getElementById("slotUsgContainer"), document.getElementById("allSlotsContainer")],
+    needle_position_image: [document.getElementById("slotUsgContainer"), document.getElementById("allSlotsContainer")]
   };
 
-  // Clear all containers first
-  Object.values(containers).flat().forEach(c => { if (c) c.innerHTML = ""; });
+  Object.values(targetMap).flat().forEach(el => { if (el) el.innerHTML = ""; });
 
-  for (const slot of IMAGE_SLOTS) {
-    const blobKey = `${blk.id}__${slot.key}`;
-    const offlineBlob = await dbGetBlob(blobKey);
-    const cloudUrl = blk.visual_asset_placeholders[slot.key] || "";
+  for (const cat of IMAGE_CATEGORIES) {
+    const items = blk.visual_assets[cat.key] || [];
 
-    for (const targetContainer of containers[slot.key]) {
-      if (!targetContainer) continue;
-      const card = document.createElement("div");
-      card.className = "upload-slot-card";
+    for (const container of targetMap[cat.key]) {
+      if (!container) continue;
 
-      if (offlineBlob || cloudUrl) {
-        const imgSrc = offlineBlob ? URL.createObjectURL(offlineBlob) : cloudUrl;
+      const section = document.createElement("div");
+      section.className = "category-section";
+
+      section.innerHTML = `
+        <div class="category-header">
+          <div>
+            <h5>${escapeHtml(cat.label)} (${items.length})</h5>
+            <p>${escapeHtml(cat.desc)}</p>
+          </div>
+          <button class="primary sm" onclick="triggerCategoryUpload('${cat.key}')">+ Add Image(s)</button>
+        </div>
+      `;
+
+      const gallery = document.createElement("div");
+      gallery.className = "gallery-grid";
+
+      // Existing uploaded images in this category
+      for (const item of items) {
+        const offlineBlob = await dbGetBlob(item.id);
+        const imgSrc = offlineBlob ? URL.createObjectURL(offlineBlob) : item.url;
+        if (!imgSrc) continue;
+
         const badge = offlineBlob
           ? `<span class="badge-offline">OFFLINE</span>`
           : `<span class="badge-online">DRIVE</span>`;
 
+        const card = document.createElement("div");
+        card.className = "img-item-card";
         card.innerHTML = `
-          <div class="slot-header">
-            <span>${escapeHtml(slot.label)}</span>
-            ${badge}
+          <div class="img-preview-box">
+            <img src="${imgSrc}" alt="${escapeHtml(item.caption || cat.label)}" onclick="openLightbox('${imgSrc}')" />
           </div>
-          <div class="slot-preview-box">
-            <img src="${imgSrc}" alt="${escapeHtml(slot.label)}" onclick="openLightbox('${imgSrc}')" />
-          </div>
-          <div class="slot-footer">
-            <button class="sm" onclick="triggerSlotUpload('${slot.key}')">↻ Replace Image</button>
-            <button class="sm danger" onclick="clearImageSlot('${slot.key}')">Remove</button>
+          <div class="img-item-footer">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+              <span class="img-caption" title="${escapeHtml(item.caption || 'Image')}">${escapeHtml(item.caption || 'Image')}</span>
+              ${badge}
+            </div>
+            <div style="display:flex; justify-content:flex-end;">
+              <button class="sm danger" onclick="removeCategoryImage('${cat.key}', '${item.id}')">Remove</button>
+            </div>
           </div>
         `;
-      } else {
-        // BLANK UPLOAD BOX
-        card.innerHTML = `
-          <div class="slot-header">
-            <span>${escapeHtml(slot.label)}</span>
-            <span style="font-size:11px; color:var(--text-muted);">Empty Slot</span>
-          </div>
-          <div class="blank-dropzone" onclick="triggerSlotUpload('${slot.key}')">
-            <div style="font-size:28px; margin-bottom:6px;">📤</div>
-            <strong style="font-size:13.5px;">Tap to Upload Image</strong>
-            <span style="font-size:11.5px; margin-top:4px; max-width:220px;">${escapeHtml(slot.desc)}</span>
-          </div>
-        `;
+        gallery.appendChild(card);
       }
-      targetContainer.appendChild(card);
+
+      // Always show a blank upload box at the end so user can keep adding more images
+      const addBox = document.createElement("div");
+      addBox.className = "add-more-box";
+      addBox.onclick = () => triggerCategoryUpload(cat.key);
+      addBox.innerHTML = `
+        <div style="font-size:26px; margin-bottom:6px;">📤</div>
+        <strong style="font-size:13px;">${items.length === 0 ? "Tap to Upload Image(s)" : "+ Add More Image(s)"}</strong>
+        <span style="font-size:11px; margin-top:4px;">Supports selecting multiple photos</span>
+      `;
+      gallery.appendChild(addBox);
+
+      section.appendChild(gallery);
+      container.appendChild(section);
     }
   }
 }
 
-function triggerSlotUpload(slotKey) {
-  pendingSlotKey = slotKey;
+function triggerCategoryUpload(categoryKey) {
+  pendingCategoryKey = categoryKey;
   const picker = document.getElementById("slotImagePicker");
   picker.value = "";
   picker.click();
 }
 
-async function handleSlotFileSelected(event) {
-  const file = event.target.files?.[0];
-  if (!file || !pendingSlotKey || !currentBlockId) return;
+async function handleSlotFilesSelected(event) {
+  const files = Array.from(event.target.files || []);
+  if (files.length === 0 || !pendingCategoryKey || !currentBlockId) return;
 
   const blk = allBlocks.find(b => b.id === currentBlockId);
   if (!blk) return;
 
-  const blobKey = `${blk.id}__${pendingSlotKey}`;
-  await dbSaveBlob(blobKey, file);
-
-  blk.visual_asset_placeholders = blk.visual_asset_placeholders || {};
-  blk.visual_asset_placeholders[pendingSlotKey] = "offline_cached";
+  blk.visual_assets = blk.visual_assets || {};
+  blk.visual_assets[pendingCategoryKey] = blk.visual_assets[pendingCategoryKey] || [];
 
   const autoSync = document.getElementById("autoSyncDriveToggle")?.checked;
-  if (autoSync && navigator.onLine) {
-    showToast("⏳ Uploading image to Google Drive...", 6000);
-    try {
-      const base64Data = await fileToBase64(file);
-      const res = await callAppsScriptPOST({
-        action: "upload_media",
-        fileName: `${blk.id}_${pendingSlotKey}_${file.name}`,
-        mimeType: file.type,
-        base64Data: base64Data
-      });
-      if (res.status === "ok") {
-        blk.visual_asset_placeholders[pendingSlotKey] = res.directUrl;
-        showToast("✅ Image saved offline & synced to Google Drive!");
-      } else {
-        showToast("⚠️ Saved offline on phone (Drive: " + res.message + ")");
-      }
-    } catch (err) {
-      showToast("✅ Saved offline on phone (Configure Cloud Sync to push to Drive).");
+  let uploadedCloudCount = 0;
+
+  showToast(`⏳ Saving ${files.length} image(s)...`, 6000);
+
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    const imgId = `img_${Date.now()}_${i}`;
+    await dbSaveBlob(imgId, file);
+
+    const entry = {
+      id: imgId,
+      caption: file.name.replace(/\.[^/.]+$/, ""),
+      url: ""
+    };
+
+    if (autoSync && navigator.onLine) {
+      try {
+        const base64Data = await fileToBase64(file);
+        const res = await callAppsScriptPOST({
+          action: "upload_media",
+          fileName: `${blk.id}_${pendingCategoryKey}_${file.name}`,
+          mimeType: file.type,
+          base64Data: base64Data
+        });
+        if (res.status === "ok") {
+          entry.url = res.directUrl;
+          uploadedCloudCount++;
+        }
+      } catch (err) {}
     }
-  } else {
-    showToast("✅ Image saved locally for offline viewing.");
+
+    blk.visual_assets[pendingCategoryKey].push(entry);
   }
 
   await dbSaveBlock(blk);
-  await renderAllImageSlots(blk);
-  pendingSlotKey = null;
+  await renderAllImageCategories(blk);
+
+  if (autoSync && uploadedCloudCount > 0) {
+    showToast(`✅ Saved ${files.length} image(s) offline & synced ${uploadedCloudCount} to Drive!`);
+  } else {
+    showToast(`✅ Saved ${files.length} image(s) offline on phone.`);
+  }
+  pendingCategoryKey = null;
 }
 
-async function clearImageSlot(slotKey) {
+async function removeCategoryImage(categoryKey, imgId) {
   const blk = allBlocks.find(b => b.id === currentBlockId);
-  if (!blk) return;
-  const blobKey = `${blk.id}__${slotKey}`;
-  await dbDeleteBlob(blobKey);
-  if (blk.visual_asset_placeholders) {
-    blk.visual_asset_placeholders[slotKey] = "";
-  }
+  if (!blk || !blk.visual_assets) return;
+
+  blk.visual_assets[categoryKey] = (blk.visual_assets[categoryKey] || []).filter(item => item.id !== imgId);
+  await dbDeleteBlob(imgId);
   await dbSaveBlock(blk);
-  await renderAllImageSlots(blk);
-  showToast("Image slot cleared.");
+  await renderAllImageCategories(blk);
+  showToast("Image removed.");
 }
 
 function openLightbox(src) {
@@ -3296,9 +3139,10 @@ function openLightbox(src) {
 }
 
 // ============================================================================
-// 6. VIDEO LOOPS & DRIVE VIDEO LINKS
+// 6. MULTIPLE VIDEOS PER BLOCK (BINARY FILES OR DRIVE/YOUTUBE LINKS)
 // ============================================================================
-function openVideoModal() {
+function openVideoModal(defaultType = "video_file") {
+  document.getElementById("videoSourceType").value = defaultType;
   document.getElementById("videoTitle").value = "";
   document.getElementById("videoFileInput").value = "";
   document.getElementById("videoUrlInput").value = "";
@@ -3308,8 +3152,10 @@ function openVideoModal() {
 
 function toggleVideoInputs() {
   const type = document.getElementById("videoSourceType").value;
-  document.getElementById("videoFileGroup").classList.toggle("hidden", type !== "video_file");
-  document.getElementById("videoUrlGroup").classList.toggle("hidden", type === "video_file");
+  const isFile = type === "video_file";
+  document.getElementById("videoFileGroup").classList.toggle("hidden", !isFile);
+  document.getElementById("videoDriveCheckGroup").classList.toggle("hidden", !isFile);
+  document.getElementById("videoUrlGroup").classList.toggle("hidden", isFile);
 }
 
 function formatVideoEmbedUrl(url) {
@@ -3325,55 +3171,72 @@ function formatVideoEmbedUrl(url) {
 }
 
 async function saveVideoItem() {
-  const title = document.getElementById("videoTitle").value.trim() || "USG Video Loop";
+  const customTitle = document.getElementById("videoTitle").value.trim();
   const type = document.getElementById("videoSourceType").value;
   const uploadToDrive = document.getElementById("videoUploadToDrive").checked;
   const blk = allBlocks.find(b => b.id === currentBlockId);
   if (!blk) return;
 
-  const vidId = "vid_" + Date.now();
-  let vidEntry = { id: vidId, title, type, url: "" };
+  blk.videos = blk.videos || [];
 
   if (type === "video_file") {
-    const file = document.getElementById("videoFileInput").files?.[0];
-    if (!file) return showToast("⚠️ Select a video file first.");
+    const files = Array.from(document.getElementById("videoFileInput").files || []);
+    if (files.length === 0) return showToast("⚠️ Select at least one video file.");
 
-    await dbSaveBlob(vidId, file);
+    showToast(`⏳ Saving ${files.length} video clip(s)...`, 8000);
+    let driveCount = 0;
 
-    if (uploadToDrive && navigator.onLine) {
-      showToast("⏳ Uploading video clip to Google Drive...", 8000);
-      try {
-        const base64Data = await fileToBase64(file);
-        const res = await callAppsScriptPOST({
-          action: "upload_media",
-          fileName: `${blk.id}_${file.name}`,
-          mimeType: file.type,
-          base64Data: base64Data
-        });
-        if (res.status === "ok") {
-          vidEntry.url = res.previewUrl;
-          showToast("✅ Video uploaded to Drive & cached offline!");
-        } else {
-          showToast("⚠️ Cached offline (Drive: " + res.message + ")");
-        }
-      } catch (e) {
-        showToast("✅ Video cached offline on phone.");
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const vidId = `vid_${Date.now()}_${i}`;
+      await dbSaveBlob(vidId, file);
+
+      const title = customTitle
+        ? (files.length > 1 ? `${customTitle} (${i + 1})` : customTitle)
+        : file.name.replace(/\.[^/.]+$/, "");
+
+      const vidEntry = { id: vidId, title, type: "video_file", url: "" };
+
+      if (uploadToDrive && navigator.onLine) {
+        try {
+          const base64Data = await fileToBase64(file);
+          const res = await callAppsScriptPOST({
+            action: "upload_media",
+            fileName: `${blk.id}_${file.name}`,
+            mimeType: file.type,
+            base64Data: base64Data
+          });
+          if (res.status === "ok") {
+            vidEntry.url = res.previewUrl;
+            driveCount++;
+          }
+        } catch (e) {}
       }
-    } else {
-      showToast("✅ Video cached offline on phone.");
+
+      blk.videos.push(vidEntry);
     }
+
+    await dbSaveBlock(blk);
+    closeModal("videoModal");
+    await renderVideoGallery(blk);
+    showToast(driveCount > 0
+      ? `✅ Saved ${files.length} video(s) offline & uploaded ${driveCount} to Drive!`
+      : `✅ Saved ${files.length} video(s) offline on phone.`);
   } else {
     const rawUrl = document.getElementById("videoUrlInput").value.trim();
     if (!rawUrl) return showToast("⚠️ Paste a valid video link.");
-    vidEntry.url = formatVideoEmbedUrl(rawUrl);
-    showToast("✅ Video link attached.");
+    const vidEntry = {
+      id: "vid_" + Date.now(),
+      title: customTitle || `USG Video Link #${blk.videos.length + 1}`,
+      type: "video_link",
+      url: formatVideoEmbedUrl(rawUrl)
+    };
+    blk.videos.push(vidEntry);
+    await dbSaveBlock(blk);
+    closeModal("videoModal");
+    await renderVideoGallery(blk);
+    showToast("✅ Video link added to block.");
   }
-
-  blk.videos = blk.videos || [];
-  blk.videos.push(vidEntry);
-  await dbSaveBlock(blk);
-  closeModal("videoModal");
-  await renderVideoGallery(blk);
 }
 
 async function renderVideoGallery(blk) {
@@ -3382,7 +3245,7 @@ async function renderVideoGallery(blk) {
   const videos = blk.videos || [];
 
   if (videos.length === 0) {
-    grid.innerHTML = `<p style="color:var(--text-muted); font-size:13px;">No USG video clips or Drive links attached yet.</p>`;
+    grid.innerHTML = `<p style="color:var(--text-muted); font-size:13px;">No USG video clips or Drive links attached yet. Use the buttons above to add multiple videos.</p>`;
     return;
   }
 
@@ -3435,7 +3298,7 @@ async function removeVideoItem(vidId) {
 }
 
 // ============================================================================
-// 7. BLOCK EDITOR (SCHEMA v2.0.0)
+// 7. BLOCK EDITOR
 // ============================================================================
 function openBlockEditor(blk = null) {
   document.getElementById("editorTitle").textContent = blk ? "Edit Nerve Block" : "Add Custom Nerve Block";
@@ -3507,13 +3370,7 @@ async function saveBlockFromEditor() {
     common_mistakes: linesToArray(document.getElementById("editMistakes").value),
     expected_sparing: linesToArray(document.getElementById("editSparing").value),
     complications: linesToArray(document.getElementById("editComplications").value),
-    visual_asset_placeholders: existing?.visual_asset_placeholders || {
-      ergonomics_image_url: "",
-      raw_usg_image_url: "",
-      labeled_usg_image_url: "",
-      needle_position_image_url: "",
-      anatomical_illustration_url: ""
-    },
+    visual_assets: existing?.visual_assets || {},
     videos: existing?.videos || []
   };
 
@@ -3534,14 +3391,14 @@ async function deleteCurrentBlock() {
 }
 
 async function resetToDefaultDatabase() {
-  if (!confirm("Restore all 37 default regional blocks? Existing custom media links on modified blocks will be reset.")) return;
+  if (!confirm("Restore all 37 default regional blocks?")) return;
   for (const blk of DEFAULT_BLOCKS) {
     await dbSaveBlock(blk);
   }
   allBlocks = await dbGetAllBlocks();
   renderBlockList();
   closeModal("cloudModal");
-  showToast("✅ Restored 37 default nerve blocks.");
+  showToast("✅ Restored default nerve blocks.");
 }
 
 // ============================================================================
@@ -3574,13 +3431,13 @@ function saveCloudSettings() {
     adminPassword: document.getElementById("adminPassInput").value.trim(),
     personalUrl: document.getElementById("personalGasUrl").value.trim()
   };
-  localStorage.setItem("sonoblock_cloud_cfg", JSON.stringify(cfg));
+  localStorage.setItem("usg_manual_cloud_cfg", JSON.stringify(cfg));
   showToast("✅ Cloud settings saved.");
 }
 
 function getCloudConfig() {
   try {
-    return JSON.parse(localStorage.getItem("sonoblock_cloud_cfg")) || {
+    return JSON.parse(localStorage.getItem("usg_manual_cloud_cfg")) || {
       mode: "central", premiumKey: "", adminPassword: "", personalUrl: ""
     };
   } catch {
@@ -3648,7 +3505,7 @@ async function pushSingleBlockToCloud() {
   try {
     const res = await callAppsScriptPOST({ action: "save_block", block: blk });
     if (res.status === "ok") {
-      showToast("✅ Block & image links pushed to Cloud!");
+      showToast("✅ Block & media links pushed to Cloud!");
     } else {
       showToast("❌ " + res.message);
     }
