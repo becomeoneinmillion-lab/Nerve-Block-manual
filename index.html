@@ -1,1 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SonoBlock | USG Nerve Block Reference</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f766e" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-light: #ccfbf1;
+      --accent: #0284c7;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --success: #16a34a;
+      --shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
 
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #475569;
+      --primary: #14b8a6;
+      --primary-hover: #0d9488;
+      --primary-light: #134e4a;
+      --accent: #38bdf8;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --success: #22c55e;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 70px; transition: background 0.2s, color 0.2s; }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      background: var(--primary); color: #fff; font-weight: 800;
+      padding: 6px 10px; border-radius: 8px; font-size: 14px; letter-spacing: 0.5px;
+    }
+    .brand h1 { font-size: 18px; font-weight: 700; }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+
+    /* Buttons & Inputs */
+    button {
+      cursor: pointer; border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); padding: 7px 12px; border-radius: 8px; font-size: 13px;
+      font-weight: 600; display: inline-flex; align-items: center; gap: 6px; transition: 0.15s;
+    }
+    button:hover { background: var(--surface-alt); }
+    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.primary:hover { background: var(--primary-hover); }
+    button.accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    button.sm { padding: 4px 8px; font-size: 12px; }
+
+    input, select, textarea {
+      width: 100%; padding: 9px 12px; border: 1px solid var(--border);
+      border-radius: 8px; background: var(--surface); color: var(--text); font-size: 14px;
+    }
+    textarea { resize: vertical; min-height: 85px; }
+
+    /* Container & Filters */
+    .container { max-width: 1100px; margin: 0 auto; padding: 16px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .search-box { flex: 1; min-width: 220px; }
+    .region-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 16px; }
+    .pill {
+      padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border);
+      background: var(--surface); font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
+    }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Block Cards Grid */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; box-shadow: var(--shadow); cursor: pointer; transition: transform 0.15s;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .card:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .card-tag {
+      display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase;
+      padding: 3px 8px; border-radius: 6px; background: var(--primary-light); color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .card h3 { font-size: 17px; margin-bottom: 6px; }
+    .card-meta { font-size: 12px; color: var(--text-muted); margin-top: 10px; display: flex; justify-content: space-between; }
+
+    /* Detail View */
+    .detail-view { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; box-shadow: var(--shadow); }
+    .detail-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px; }
+    .specs-bar {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px; background: var(--surface-alt); padding: 12px; border-radius: 10px; margin-bottom: 18px;
+    }
+    .spec-item span { display: block; font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
+    .spec-item strong { font-size: 14px; }
+
+    /* Tabs */
+    .tabs { display: flex; border-bottom: 2px solid var(--border); margin-bottom: 16px; overflow-x: auto; }
+    .tab {
+      padding: 10px 16px; font-weight: 700; font-size: 14px; cursor: pointer;
+      border-bottom: 3px solid transparent; margin-bottom: -2px; white-space: nowrap; color: var(--text-muted);
+    }
+    .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .clinical-text { white-space: pre-line; font-size: 15px; line-height: 1.65; }
+
+    /* Media Gallery */
+    .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 14px; }
+    .media-card { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface-alt); }
+    .media-frame { width: 100%; height: 210px; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .media-frame img, .media-frame video { width: 100%; height: 100%; object-fit: contain; }
+    .media-frame iframe { width: 100%; height: 100%; border: none; }
+    .media-info { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .media-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .badge-offline { background: var(--success); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+    .badge-online { background: var(--warning); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+      display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; padding: 20px;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--text-muted); }
+
+    /* Status Toast */
+    #toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
+      padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25); z-index: 300; display: none;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand" onclick="showListView()" style="cursor:pointer;">
+    <div class="brand-badge">USG-RA</div>
+    <h1>SonoBlock</h1>
+  </div>
+  <div class="header-actions">
+    <span id="offlineStatus" style="font-size:12px; font-weight:700; color:var(--success);">● Offline Ready</span>
+    <button onclick="openCloudModal()">☁️ Cloud & Sync</button>
+    <button onclick="toggleTheme()" id="themeBtn" title="Toggle Light/Dark Mode">🌙</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- LIST VIEW -->
+  <div id="listView">
+    <div class="toolbar">
+      <input type="text" id="searchInput" class="search-box" placeholder="Search nerve block, landmark, probe, or indication..." oninput="renderBlockList()" />
+      <button class="primary" onclick="openBlockEditor()">+ Add Custom Block</button>
+    </div>
+
+    <div class="region-pills" id="regionPills">
+      <div class="pill active" onclick="setRegionFilter('All', this)">All Regions</div>
+      <div class="pill" onclick="setRegionFilter('Upper Limb', this)">Upper Limb</div>
+      <div class="pill" onclick="setRegionFilter('Lower Limb', this)">Lower Limb</div>
+      <div class="pill" onclick="setRegionFilter('Truncal / Fascial', this)">Truncal / Fascial</div>
+    </div>
+
+    <div class="grid" id="blockGrid"></div>
+  </div>
+
+  <!-- DETAIL VIEW -->
+  <div id="detailView" class="hidden">
+    <div style="margin-bottom: 12px; display:flex; justify-content:space-between; align-items:center;">
+      <button onclick="showListView()">← Back to All Blocks</button>
+      <div style="display:flex; gap:8px;">
+        <button onclick="editCurrentBlock()">✏️ Edit Block</button>
+        <button class="accent" onclick="pushSingleBlockToCloud()">☁️ Push to Cloud</button>
+        <button class="danger" onclick="deleteCurrentBlock()">🗑️</button>
+      </div>
+    </div>
+
+    <div class="detail-view">
+      <div class="detail-header">
+        <div>
+          <span class="card-tag" id="detRegion">Region</span>
+          <h2 id="detName" style="font-size: 24px; margin-top: 4px;">Block Name</h2>
+        </div>
+      </div>
+
+      <div class="specs-bar">
+        <div class="spec-item"><span>Transducer / Probe</span><strong id="detProbe">-</strong></div>
+        <div class="spec-item"><span>Needle & Approach</span><strong id="detNeedle">-</strong></div>
+        <div class="spec-item"><span>Typical LA Volume / Conc</span><strong id="detLA">-</strong></div>
+      </div>
+
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('tabAnatomy', this)">1. Anatomy</div>
+        <div class="tab" onclick="switchTab('tabPosition', this)">2. Positioning & Ergonomics</div>
+        <div class="tab" onclick="switchTab('tabSono', this)">3. Sonoanatomy & Media</div>
+        <div class="tab" onclick="switchTab('tabPearls', this)">4. Clinical Pearls & Safety</div>
+      </div>
+
+      <div id="tabAnatomy" class="tab-content active">
+        <div class="clinical-text" id="detAnatomy"></div>
+      </div>
+
+      <div id="tabPosition" class="tab-content">
+        <div class="clinical-text" id="detPositioning"></div>
+      </div>
+
+      <div id="tabSono" class="tab-content">
+        <div class="clinical-text" id="detSonoanatomy" style="margin-bottom: 18px;"></div>
+        <hr style="border:0; border-top:1px solid var(--border); margin: 16px 0;" />
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <h4>Custom USG Photos, Diagrams & Video Loops</h4>
+          <button class="primary sm" onclick="openMediaModal()">+ Add USG Image / Video Link</button>
+        </div>
+        <div class="media-grid" id="mediaGrid"></div>
+      </div>
+
+      <div id="tabPearls" class="tab-content">
+        <div class="clinical-text" id="detPearls"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADD / EDIT BLOCK -->
+<div class="modal-backdrop" id="editorModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="editorTitle">Add Nerve Block</h3>
+      <button class="sm" onclick="closeModal('editorModal')">✕</button>
+    </div>
+    <input type="hidden" id="editBlockId" />
+    <div class="form-group">
+      <label>Block Name *</label>
+      <input type="text" id="editName" placeholder="e.g., Supraclavicular Brachial Plexus Block" />
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <div class="form-group">
+        <label>Anatomical Region</label>
+        <select id="editRegion">
+          <option value="Upper Limb">Upper Limb</option>
+          <option value="Lower Limb">Lower Limb</option>
+          <option value="Truncal / Fascial">Truncal / Fascial</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Probe Type</label>
+        <input type="text" id="editProbe" placeholder="e.g., High-frequency Linear (10-15 MHz)" />
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <div class="form-group">
+        <label>Needle & Approach</label>
+        <input type="text" id="editNeedle" placeholder="e.g., 50 mm 22G Echogenic, In-plane" />
+      </div>
+      <div class="form-group">
+        <label>Local Anaesthetic Regimen</label>
+        <input type="text" id="editLA" placeholder="e.g., 15-20 mL 0.5% Ropivacaine" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>1. Applied Anatomy</label>
+      <textarea id="editAnatomy"></textarea>
+    </div>
+    <div class="form-group">
+      <label>2. Patient Positioning & Operator Ergonomics</label>
+      <textarea id="editPositioning"></textarea>
+    </div>
+    <div class="form-group">
+      <label>3. Sonoanatomy Landmarks</label>
+      <textarea id="editSonoanatomy"></textarea>
+    </div>
+    <div class="form-group">
+      <label>4. Clinical Pearls & Complications</label>
+      <textarea id="editPearls"></textarea>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+      <button onclick="closeModal('editorModal')">Cancel</button>
+      <button class="primary" onclick="saveBlockFromEditor()">Save Locally (Offline)</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADD MEDIA (LINK OR BINARY FILE) -->
+<div class="modal-backdrop" id="mediaModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add USG Photo or Video</h3>
+      <button class="sm" onclick="closeModal('mediaModal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Caption / Landmark Label *</label>
+      <input type="text" id="mediaTitle" placeholder="e.g., Corner Pocket Needle Trajectory" />
+    </div>
+    <div class="form-group">
+      <label>Media Type</label>
+      <select id="mediaType" onchange="toggleMediaInputs()">
+        <option value="image_file">Upload Image File (Stored Offline + Optional Drive Sync)</option>
+        <option value="video_file">Upload Short Video Clip (&lt;20MB Stored Offline + Optional Drive Sync)</option>
+        <option value="video_link">External Video Link (Google Drive / YouTube / Direct MP4)</option>
+        <option value="image_link">External Image Link (Google Drive / Direct URL)</option>
+      </select>
+    </div>
+
+    <div class="form-group" id="mediaFileGroup">
+      <label>Select File from Phone / PC</label>
+      <input type="file" id="mediaFileInput" accept="image/*,video/*" />
+      <small style="color:var(--text-muted); display:block; margin-top:4px;">
+        Saved directly to phone's IndexedDB for 100% offline OR access.
+      </small>
+    </div>
+
+    <div class="form-group hidden" id="mediaUrlGroup">
+      <label>Paste Google Drive Share Link or Video/Image URL</label>
+      <input type="url" id="mediaUrlInput" placeholder="https://drive.google.com/file/d/..." />
+      <small style="color:var(--text-muted); display:block; margin-top:4px;">
+        Google Drive links are automatically formatted for in-app playback.
+      </small>
+    </div>
+
+    <div class="form-group">
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+        <input type="checkbox" id="mediaUploadToDrive" style="width:auto;" checked />
+        Also upload binary file to configured Google Drive (via Apps Script)
+      </label>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+      <button onclick="closeModal('mediaModal')">Cancel</button>
+      <button class="primary" onclick="saveMediaItem()">Save Media</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CLOUD SYNC & ADMIN SETTINGS -->
+<div class="modal-backdrop" id="cloudModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Google Drive & Apps Script Sync</h3>
+      <button class="sm" onclick="closeModal('cloudModal')">✕</button>
+    </div>
+
+    <div class="form-group">
+      <label>Active Repository Mode</label>
+      <select id="cloudMode" onchange="toggleCloudModeUI()">
+        <option value="central">Developer Central Repository (Premium / Admin)</option>
+        <option value="personal">Personal Custom Google Apps Script</option>
+      </select>
+    </div>
+
+    <!-- CENTRAL REPO SETTINGS -->
+    <div id="centralRepoBox">
+      <div style="background:var(--surface-alt); padding:12px; border-radius:8px; margin-bottom:12px; font-size:13px;">
+        <strong>Central Curated Library:</strong> Pull curated blocks, diagrams, and Drive video links from the developer repository.
+      </div>
+      <div class="form-group">
+        <label>Premium License Key (Required to Pull Central Data)</label>
+        <input type="password" id="premiumKeyInput" placeholder="Enter Premium Access Key" />
+      </div>
+      <div class="form-group">
+        <label>Admin Master Password (Required ONLY to Push/Edit Central Data)</label>
+        <input type="password" id="adminPassInput" placeholder="Admin Password (Leave blank if regular user)" />
+      </div>
+    </div>
+
+    <!-- PERSONAL GAS SETTINGS -->
+    <div id="personalRepoBox" class="hidden">
+      <div style="background:var(--surface-alt); padding:12px; border-radius:8px; margin-bottom:12px; font-size:13px;">
+        <strong>Personal Cloud:</strong> Connect your own Google Apps Script Web App URL to back up and sync your private nerve block database and media.
+      </div>
+      <div class="form-group">
+        <label>Your Google Apps Script Web App URL</label>
+        <input type="url" id="personalGasUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;">
+      <button onclick="saveCloudSettings()">💾 Save Settings</button>
+      <button class="primary" onclick="pullFromCloud()">⬇️ Pull & Sync to Phone</button>
+      <button class="accent" onclick="pushAllToCloud()">⬆️ Push All Local Blocks to Cloud</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ============================================================================
+// 1. CONFIGURATION & DEFAULT CLINICAL DATASET
+// ============================================================================
+// Replace with your deployed Google Apps Script Web App URL for Central Repository:
+const DEVELOPER_CENTRAL_GAS_URL = "https://script.google.com/macros/s/YOUR_DEPLOYED_SCRIPT_ID/exec";
+
+const DEFAULT_BLOCKS = [
+  {
+    id: "blk_interscalene",
+    name: "Interscalene Brachial Plexus Block",
+    region: "Upper Limb",
+    probe: "High-frequency Linear (10–15 MHz)",
+    needle: "50 mm 22G Echogenic, In-plane (Lateral-to-Medial)",
+    la_regimen: "10–15 mL 0.5% Ropivacaine or 0.5% Bupivacaine",
+    anatomy: "• Targets C5, C6, and C7 nerve roots (superior and middle trunks) within the interscalene groove.\n• Groove lies between the Anterior Scalene Muscle (ASM) anteriorly and Middle Scalene Muscle (MSM) posteriorly, deep to the Sternocleidomastoid (SCM).\n• Phrenic nerve runs immediately anterior to the ASM (100% incidence of ipsilateral hemidiaphragmatic paresis with standard volumes).",
+    positioning: "• Supine or semi-sitting (30° head-up) with head turned 30–45° to the contralateral side.\n• Operator stands at the head of the bed or ipsilateral side with the ultrasound screen placed directly across the patient in the direct line of sight.\n• Slightly elevate the ipsilateral shoulder or ask the patient to reach toward the ipsilateral knee to open the neck.",
+    sonoanatomy: "• 'Stoplight Sign': C5, C6, and C7 roots appear as 3 hypoechoic round/oval nodules stacked vertically between ASM and MSM.\n• Trace upwards from the supraclavicular fossa ('traceback technique') to confirm the roots exiting the transverse processes (C6 Chassaignac's tubercle has a prominent anterior tubercle; C7 has only a posterior tubercle).",
+    pearls: "• Avoid injecting into the dorsal scapular or long thoracic nerves traversing the middle scalene muscle.\n• Contraindicated in patients with severe contralateral pulmonary disease due to phrenic nerve block.\n• Spares the inferior trunk (C8–T1 / ulnar nerve); supplement at the elbow/axilla for forearm or hand surgery.",
+    media: []
+  },
+  {
+    id: "blk_supraclavicular",
+    name: "Supraclavicular Brachial Plexus Block",
+    region: "Upper Limb",
+    probe: "High-frequency Linear (10–15 MHz)",
+    needle: "50 mm 22G Echogenic, In-plane (Lateral-to-Medial)",
+    la_regimen: "15–20 mL 0.5% Ropivacaine",
+    anatomy: "• Targets the brachial plexus at the distal trunks / proximal divisions level ('spinal of the arm').\n• Plexus lies posterolateral to the subclavian artery and superior to the first rib and cervical pleura.",
+    positioning: "• Supine with head turned 30° contralaterally.\n• Place a small rolled towel under the ipsilateral shoulder if the clavicle is prominent.\n• Screen placed across the patient's chest/head for straight-line hand-eye coordination.",
+    sonoanatomy: "• 'Cluster of Grapes': Tightly packed hypoechoic nodules superolateral to the pulsatile, anechoic Subclavian Artery.\n• First rib appears as a bright hyperechoic linear structure with a dark acoustic shadow beneath it—acting as a protective backstop above the shimmering pleural line.",
+    pearls: "• 'Corner Pocket' Technique: Direct the needle tip to the junction between the inferior border of the subclavian artery and the first rib to ensure ulnar (C8–T1) coverage.\n• Always visualize the needle tip and keep the first rib directly underneath the target to prevent pneumothorax.\n• Use Color Doppler to rule out the dorsal scapular or transverse cervical arteries crossing the plexus.",
+    media: []
+  },
+  {
+    id: "blk_infraclavicular",
+    name: "Infraclavicular Brachial Plexus Block (Lateral Sagittal)",
+    region: "Upper Limb",
+    probe: "Linear (8–12 MHz) or Microconvex",
+    needle: "80 mm 22G Echogenic, In-plane (Cephalad-to-Caudad)",
+    la_regimen: "20–25 mL 0.5% Ropivacaine",
+    anatomy: "• Targets the Lateral, Posterior, and Medial cords surrounding the second part of the axillary artery deep to the pectoralis major and pectoralis minor muscles.\n• Ideal for continuous catheter placement due to stable muscular fixation.",
+    positioning: "• Supine with the ipsilateral arm abducted 90° and elbow flexed (brings cords closer to the skin and moves the clavicle cephalad).\n• Probe placed parasagittally just medial to the coracoid process and inferior to the clavicle.",
+    sonoanatomy: "• Identify Pectoralis Major and Pectoralis Minor superficially.\n• Deep to pectoralis minor lies the pulsatile Axillary Artery and compressible Axillary Vein (caudal/medial).\n• Cords are named by their relation to the artery: Lateral (9–10 o'clock), Posterior (6–7 o'clock), Medial (3–4 o'clock, often between artery and vein).",
+    pearls: "• A single 'U-shaped' spread of local anaesthetic posterior to the axillary artery (6 o'clock position) reliably anesthetizes all three cords.\n• Significantly lower risk of phrenic nerve palsy and pneumothorax compared to supraclavicular block.",
+    media: []
+  },
+  {
+    id: "blk_axillary",
+    name: "Axillary Brachial Plexus Block",
+    region: "Upper Limb",
+    probe: "High-frequency Linear (12–15 MHz)",
+    needle: "50 mm 22G Echogenic, In-plane (Anterior-to-Posterior)",
+    la_regimen: "15–20 mL 0.5% Ropivacaine (divided perineurally)",
+    anatomy: "• Targets the four terminal branches of the brachial plexus around the axillary artery: Median, Ulnar, Radial, and Musculocutaneous nerves.\n• Safe distal approach with zero risk of pneumothorax or phrenic palsy.",
+    positioning: "• Supine with the arm abducted 90° and externally rotated, elbow flexed 90° ('statue of liberty' / 'high-five' posture).\n• Probe placed transversely at the high axillary crease near the insertion of pectoralis major and teres major.",
+    sonoanatomy: "• Pulsatile Axillary Artery surrounded by compressible axillary veins (use light probe pressure so veins remain visible!).\n• Median nerve: Superolateral (10–11 o'clock).\n• Ulnar nerve: Superomedial (1–2 o'clock).\n• Radial nerve: Posterior/inferior (5–6 o'clock) on the conjoint tendon.\n• Musculocutaneous nerve: Hyperechoic oval/flattened structure inside the Coracobrachialis muscle belly.",
+    pearls: "• Always block the Musculocutaneous nerve separately within the coracobrachialis muscle to anesthetize the lateral forearm and prevent tourniquet pain.\n• Aspirate frequently; the axilla is highly vascular with multiple anatomical venous variations.",
+    media: []
+  },
+  {
+    id: "blk_femoral",
+    name: "Femoral Nerve Block",
+    region: "Lower Limb",
+    probe: "High-frequency Linear (10–15 MHz)",
+    needle: "50–80 mm 22G Echogenic, In-plane (Lateral-to-Medial)",
+    la_regimen: "15–20 mL 0.25%–0.5% Ropivacaine",
+    anatomy: "• Derived from L2–L4 dorsal divisions. Enters the femoral triangle beneath the inguinal ligament, lateral to the femoral artery.\n• Lies on the Iliopsoas muscle, covered by both Fascia Lata and Fascia Iliaca (separated from the femoral vessels by the iliopectineal arch).",
+    positioning: "• Supine with the leg extended and slightly externally rotated.\n• Expose the inguinal crease; operator stands on the ipsilateral side with the screen opposite.",
+    sonoanatomy: "• Identify the pulsatile Femoral Artery and medial compressible Femoral Vein at the inguinal crease.\n• Lateral to the artery, beneath the hyperechoic Fascia Iliaca, lies the triangular/oval hyperechoic Femoral Nerve nestled in the groove of the Iliopsoas muscle.",
+    pearls: "• You must feel/visualize the needle pop through BOTH Fascia Lata and Fascia Iliaca before injecting.\n• Causes quadriceps motor weakness; counsel patients regarding fall risk during early ambulation.",
+    media: []
+  },
+  {
+    id: "blk_adductor_canal",
+    name: "Adductor Canal Block (ACB)",
+    region: "Lower Limb",
+    probe: "High-frequency Linear (10–15 MHz)",
+    needle: "80 mm 22G Echogenic, In-plane (Lateral-to-Medial)",
+    la_regimen: "15–20 mL 0.25%–0.5% Ropivacaine",
+    anatomy: "• Motor-sparing sensory block for knee surgery.\n• Targets the Saphenous Nerve and Nerve to Vastus Medialis inside Hunter's canal (bounded anteriorly by Sartorius, laterally by Vastus Medialis, posteromedially by Adductor Longus/Magnus).",
+    positioning: "• Supine with the thigh abducted and externally rotated ('frog-leg' position).\n• Scan at the mid-thigh level (halfway between ASIS and base of patella).",
+    sonoanatomy: "• Identify the boat-shaped Sartorius muscle superficially.\n• Beneath Sartorius lies the Femoral Artery and Vein.\n• The Saphenous Nerve appears as a small hyperechoic structure lateral/anterior to the femoral artery within the subsartorial space.",
+    pearls: "• Avoid high volumes (>20 mL) at the proximal canal to prevent proximal spread to the femoral triangle and unintended quadriceps weakness.",
+    media: []
+  },
+  {
+    id: "blk_popliteal_sciatic",
+    name: "Popliteal Sciatic Nerve Block",
+    region: "Lower Limb",
+    probe: "Linear (8–12 MHz)",
+    needle: "80–100 mm 22G Echogenic, In-plane (Lateral-to-Medial)",
+    la_regimen: "20 mL 0.5% Ropivacaine",
+    anatomy: "• Targets the Sciatic Nerve just proximal to its bifurcation into the Tibial Nerve (medial) and Common Peroneal Nerve (lateral) within the common paraneural sheath (Vloka's sheath).",
+    positioning: "• Prone, Lateral Decubitus, or Supine with the leg elevated on pillows/foam cradle.\n• Place probe transversely in the popliteal crease and scan 5–8 cm cephalad.",
+    sonoanatomy: "• At the crease, identify the Popliteal Artery and Vein deep, with the Tibial Nerve superficial to the vessels.\n• Slide proximally until the Common Peroneal Nerve converges from lateral to join the Tibial Nerve into a single bilobed hyperechoic structure ('snowman' or 'owl eyes' sign).",
+    pearls: "• Injecting inside the common paraneural sheath (between the two nerves without piercing the epineurium) produces rapid, circumferential 'doughnut' spread and fast onset.\n• Combine with a Saphenous/Adductor Canal block for complete below-knee anaesthesia.",
+    media: []
+  },
+  {
+    id: "blk_peng",
+    name: "PENG Block (Pericapsular Nerve Group)",
+    region: "Lower Limb",
+    probe: "Low-frequency Curvilinear (2–5 MHz)",
+    needle: "80–100 mm 22G Echogenic, In-plane (Lateral-to-Medial)",
+    la_regimen: "15–20 mL 0.25%–0.5% Ropivacaine",
+    anatomy: "• Motor-sparing block targeting the high articular sensory branches of the anterior hip capsule: Femoral Nerve articular branches, Obturator Nerve, and Accessory Obturator Nerve.\n• Ideal for hip fractures and total hip arthroplasty.",
+    positioning: "• Supine with leg in neutral position.\n• Place curvilinear probe transversely over the Anterior Inferior Iliac Spine (AIIS) and rotate slightly parallel to the inguinal crease.",
+    sonoanatomy: "• Identify the lateral AIIS, medial Iliopubic Eminence (IPE), and the hyperechoic Psoas Tendon sitting in the groove between them.\n• Femoral artery and vein lie medial/superficial to the psoas tendon.",
+    pearls: "• Advance needle in-plane from lateral to medial, passing just deep to the Psoas Tendon until the tip contacts the periosteum between the AIIS and IPE.\n• Injection should lift the psoas tendon upward without intramuscular spread.",
+    media: []
+  },
+  {
+    id: "blk_esp",
+    name: "Erector Spinae Plane (ESP) Block",
+    region: "Truncal / Fascial",
+    probe: "Linear (10–12 MHz) or Curvilinear (for lumbar/obese)",
+    needle: "80–100 mm 22G Echogenic, In-plane (Cranial-to-Caudad)",
+    la_regimen: "20–30 mL 0.25%–0.375% Ropivacaine",
+    anatomy: "• Interfascial plane block depositing local anaesthetic deep to the Erector Spinae Muscle (ESM) and superficial to the tip of the Transverse Process.\n• Spreads craniocaudally across multiple dermatomes to block dorsal and ventral rami.",
+    positioning: "• Sitting, lateral decubitus, or prone.\n• Count down from C7 or up from the 12th rib to the target thoracic/lumbar level; place probe parasagittally 2.5–3 cm lateral to the midline spinous processes.",
+    sonoanatomy: "• Identify the flat, squared-off hyperechoic Transverse Processes casting dark acoustic shadows (distinguishes them from rounded ribs laterally and continuous laminae medially).\n• Overlying muscles from superficial to deep (upper thoracic): Trapezius, Rhomboid Major, and Erector Spinae.",
+    pearls: "• Aim directly for the bone of the transverse process tip; hydrolocate with saline to confirm crisp linear dissection lifting the erector spinae muscle off the bone.",
+    media: []
+  },
+  {
+    id: "blk_tap",
+    name: "Transversus Abdominis Plane (TAP) Block (Lateral)",
+    region: "Truncal / Fascial",
+    probe: "High-frequency Linear (10–15 MHz)",
+    needle: "80–100 mm 22G Echogenic, In-plane (Anterior-to-Posterior)",
+    la_regimen: "15–20 mL 0.25% Ropivacaine per side",
+    anatomy: "• Targets the anterior rami of thoracolumbar nerves (T10–L1) running in the neurovascular fascial plane between the Internal Oblique (IO) and Transversus Abdominis (TA) muscles.",
+    positioning: "• Supine.\n• Place probe transversely in the mid-axillary line between the subcostal margin and the iliac crest.",
+    sonoanatomy: "• Three distinct muscle layers from superficial to deep: External Oblique (EO), Internal Oblique (IO - usually the thickest layer), and Transversus Abdominis (TA).\n• Deep to TA lies the preperitoneal fat and hyperechoic moving peritoneum/bowel.",
+    pearls: "• Deposit local anaesthetic strictly between the IO and TA fascia—creating a smooth, lenticular ('lens-shaped') hypoechoic pocket.\n• Use a Subcostal TAP approach for supraumbilical incisions (T6–T9).",
+    media: []
+  }
+];
+
+// ============================================================================
+// 2. INDEXEDDB OFFLINE STORAGE ENGINE
+// ============================================================================
+const DB_NAME = "RegionalBlocksDB";
+const DB_VERSION = 1;
+let db = null;
+let allBlocks = [];
+let currentFilter = "All";
+let currentBlockId = null;
+
+function initDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = e => {
+      const database = e.target.result;
+      if (!database.objectStoreNames.contains("blocks")) {
+        database.createObjectStore("blocks", { keyPath: "id" });
+      }
+      if (!database.objectStoreNames.contains("blobs")) {
+        database.createObjectStore("blobs", { keyPath: "mediaId" });
+      }
+    };
+    req.onsuccess = e => {
+      db = e.target.result;
+      resolve(db);
+    };
+    req.onerror = e => reject(e.target.error);
+  });
+}
+
+function dbGetAllBlocks() {
+  return new Promise(resolve => {
+    const tx = db.transaction("blocks", "readonly");
+    const req = tx.objectStore("blocks").getAll();
+    req.onsuccess = () => resolve(req.result || []);
+  });
+}
+
+function dbSaveBlock(block) {
+  return new Promise(resolve => {
+    const tx = db.transaction("blocks", "readwrite");
+    tx.objectStore("blocks").put(block);
+    tx.oncomplete = () => resolve();
+  });
+}
+
+function dbDeleteBlock(id) {
+  return new Promise(resolve => {
+    const tx = db.transaction("blocks", "readwrite");
+    tx.objectStore("blocks").delete(id);
+    tx.oncomplete = () => resolve();
+  });
+}
+
+function dbSaveBlob(mediaId, blob) {
+  return new Promise(resolve => {
+    const tx = db.transaction("blobs", "readwrite");
+    tx.objectStore("blobs").put({ mediaId, blob });
+    tx.oncomplete = () => resolve();
+  });
+}
+
+function dbGetBlob(mediaId) {
+  return new Promise(resolve => {
+    const tx = db.transaction("blobs", "readonly");
+    const req = tx.objectStore("blobs").get(mediaId);
+    req.onsuccess = () => resolve(req.result ? req.result.blob : null);
+  });
+}
+
+function dbDeleteBlob(mediaId) {
+  return new Promise(resolve => {
+    const tx = db.transaction("blobs", "readwrite");
+    tx.objectStore("blobs").delete(mediaId);
+    tx.oncomplete = () => resolve();
+  });
+}
+
+// ============================================================================
+// 3. APP INITIALIZATION & UI RENDERING
+// ============================================================================
+window.addEventListener("DOMContentLoaded", async () => {
+  // Register Service Worker
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(console.error);
+  }
+
+  // Load Theme (Default: Light)
+  const savedTheme = localStorage.getItem("sonoblock_theme") || "light";
+  document.documentElement.setAttribute("data-theme", savedTheme);
+  document.getElementById("themeBtn").textContent = savedTheme === "dark" ? "☀️" : "🌙";
+
+  // Network indicator
+  updateOnlineStatus();
+  window.addEventListener("online", updateOnlineStatus);
+  window.addEventListener("offline", updateOnlineStatus);
+
+  // Initialize IndexedDB & Seed Default Blocks if empty
+  await initDB();
+  let stored = await dbGetAllBlocks();
+  if (stored.length === 0) {
+    for (const blk of DEFAULT_BLOCKS) {
+      await dbSaveBlock(blk);
+    }
+    stored = await dbGetAllBlocks();
+  }
+  allBlocks = stored;
+  loadCloudSettingsToUI();
+  renderBlockList();
+});
+
+function updateOnlineStatus() {
+  const el = document.getElementById("offlineStatus");
+  if (navigator.onLine) {
+    el.textContent = "● Online + Offline Ready";
+    el.style.color = "var(--success)";
+  } else {
+    el.textContent = "● Offline Mode";
+    el.style.color = "var(--warning)";
+  }
+}
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute("data-theme");
+  const next = current === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  localStorage.setItem("sonoblock_theme", next);
+  document.getElementById("themeBtn").textContent = next === "dark" ? "☀️" : "🌙";
+}
+
+function showToast(msg, duration = 3200) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.style.display = "none"; }, duration);
+}
+
+function setRegionFilter(region, el) {
+  currentFilter = region;
+  document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+  el.classList.add("active");
+  renderBlockList();
+}
+
+function renderBlockList() {
+  const query = document.getElementById("searchInput").value.toLowerCase().trim();
+  const grid = document.getElementById("blockGrid");
+  grid.innerHTML = "";
+
+  const filtered = allBlocks.filter(b => {
+    const matchesRegion = (currentFilter === "All" || b.region === currentFilter);
+    const matchesText = !query ||
+      b.name.toLowerCase().includes(query) ||
+      b.anatomy.toLowerCase().includes(query) ||
+      b.sonoanatomy.toLowerCase().includes(query) ||
+      b.probe.toLowerCase().includes(query);
+    return matchesRegion && matchesText;
+  });
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<p style="color:var(--text-muted); grid-column:1/-1;">No matching blocks found.</p>`;
+    return;
+  }
+
+  filtered.forEach(b => {
+    const mediaCount = (b.media || []).length;
+    const card = document.createElement("div");
+    card.className = "card";
+    card.onclick = () => openBlockDetail(b.id);
+    card.innerHTML = `
+      <div>
+        <span class="card-tag">${escapeHtml(b.region)}</span>
+        <h3>${escapeHtml(b.name)}</h3>
+        <p style="font-size:13px; color:var(--text-muted);">${escapeHtml(b.probe)}</p>
+      </div>
+      <div class="card-meta">
+        <span>💉 ${escapeHtml(b.la_regimen.split(' ')[0] || '')} LA</span>
+        <span>🎞️ ${mediaCount} Media</span>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function showListView() {
+  currentBlockId = null;
+  document.getElementById("detailView").classList.add("hidden");
+  document.getElementById("listView").classList.remove("hidden");
+  renderBlockList();
+}
+
+async function openBlockDetail(id) {
+  const blk = allBlocks.find(b => b.id === id);
+  if (!blk) return;
+  currentBlockId = id;
+
+  document.getElementById("detRegion").textContent = blk.region;
+  document.getElementById("detName").textContent = blk.name;
+  document.getElementById("detProbe").textContent = blk.probe || "-";
+  document.getElementById("detNeedle").textContent = blk.needle || "-";
+  document.getElementById("detLA").textContent = blk.la_regimen || "-";
+
+  document.getElementById("detAnatomy").textContent = blk.anatomy || "No details added.";
+  document.getElementById("detPositioning").textContent = blk.positioning || "No details added.";
+  document.getElementById("detSonoanatomy").textContent = blk.sonoanatomy || "No details added.";
+  document.getElementById("detPearls").textContent = blk.pearls || "No details added.";
+
+  document.getElementById("listView").classList.add("hidden");
+  document.getElementById("detailView").classList.remove("hidden");
+  await renderMediaGallery(blk);
+}
+
+function switchTab(tabId, el) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+  el.classList.add("active");
+  document.getElementById(tabId).classList.add("active");
+}
+
+// ============================================================================
+// 4. BLOCK EDITOR (ADD / EDIT / DELETE)
+// ============================================================================
+function openBlockEditor(existingBlock = null) {
+  document.getElementById("editorTitle").textContent = existingBlock ? "Edit Nerve Block" : "Add Custom Nerve Block";
+  document.getElementById("editBlockId").value = existingBlock ? existingBlock.id : "";
+  document.getElementById("editName").value = existingBlock ? existingBlock.name : "";
+  document.getElementById("editRegion").value = existingBlock ? existingBlock.region : "Upper Limb";
+  document.getElementById("editProbe").value = existingBlock ? existingBlock.probe : "";
+  document.getElementById("editNeedle").value = existingBlock ? existingBlock.needle : "";
+  document.getElementById("editLA").value = existingBlock ? existingBlock.la_regimen : "";
+  document.getElementById("editAnatomy").value = existingBlock ? existingBlock.anatomy : "";
+  document.getElementById("editPositioning").value = existingBlock ? existingBlock.positioning : "";
+  document.getElementById("editSonoanatomy").value = existingBlock ? existingBlock.sonoanatomy : "";
+  document.getElementById("editPearls").value = existingBlock ? existingBlock.pearls : "";
+  openModal("editorModal");
+}
+
+function editCurrentBlock() {
+  const blk = allBlocks.find(b => b.id === currentBlockId);
+  if (blk) openBlockEditor(blk);
+}
+
+async function saveBlockFromEditor() {
+  const name = document.getElementById("editName").value.trim();
+  if (!name) return showToast("⚠️ Block Name is required.");
+
+  const existingId = document.getElementById("editBlockId").value;
+  const existing = allBlocks.find(b => b.id === existingId);
+
+  const blockObj = {
+    id: existingId || ("blk_" + Date.now()),
+    name: name,
+    region: document.getElementById("editRegion").value,
+    probe: document.getElementById("editProbe").value.trim(),
+    needle: document.getElementById("editNeedle").value.trim(),
+    la_regimen: document.getElementById("editLA").value.trim(),
+    anatomy: document.getElementById("editAnatomy").value.trim(),
+    positioning: document.getElementById("editPositioning").value.trim(),
+    sonoanatomy: document.getElementById("editSonoanatomy").value.trim(),
+    pearls: document.getElementById("editPearls").value.trim(),
+    media: existing ? (existing.media || []) : []
+  };
+
+  await dbSaveBlock(blockObj);
+  allBlocks = await dbGetAllBlocks();
+  closeModal("editorModal");
+  showToast("✅ Block saved offline.");
+  openBlockDetail(blockObj.id);
+}
+
+async function deleteCurrentBlock() {
+  if (!currentBlockId) return;
+  if (!confirm("Delete this nerve block from your phone?")) return;
+  await dbDeleteBlock(currentBlockId);
+  allBlocks = await dbGetAllBlocks();
+  showToast("🗑️ Block deleted locally.");
+  showListView();
+}
+
+// ============================================================================
+// 5. MEDIA MANAGER (OFFLINE BLOBS + DRIVE/YOUTUBE LINKS)
+// ============================================================================
+function openMediaModal() {
+  document.getElementById("mediaTitle").value = "";
+  document.getElementById("mediaFileInput").value = "";
+  document.getElementById("mediaUrlInput").value = "";
+  toggleMediaInputs();
+  openModal("mediaModal");
+}
+
+function toggleMediaInputs() {
+  const type = document.getElementById("mediaType").value;
+  const isFile = type.endsWith("_file");
+  document.getElementById("mediaFileGroup").classList.toggle("hidden", !isFile);
+  document.getElementById("mediaUrlGroup").classList.toggle("hidden", isFile);
+}
+
+function formatGoogleDriveUrl(url, isVideo = false) {
+  // Extract Google Drive File ID from standard share links
+  const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
+  if (match && url.includes("drive.google.com")) {
+    const id = match[1];
+    return isVideo
+      ? `https://drive.google.com/file/d/${id}/preview`
+      : `https://drive.google.com/uc?export=view&id=${id}`;
+  }
+  // Convert YouTube watch links to embed
+  const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  if (ytMatch) {
+    return `https://www.youtube.com/embed/${ytMatch[1]}`;
+  }
+  return url;
+}
+
+async function saveMediaItem() {
+  const title = document.getElementById("mediaTitle").value.trim() || "USG Media";
+  const type = document.getElementById("mediaType").value;
+  const uploadToDrive = document.getElementById("mediaUploadToDrive").checked;
+  const blk = allBlocks.find(b => b.id === currentBlockId);
+  if (!blk) return;
+
+  const mediaId = "med_" + Date.now();
+  let mediaEntry = { id: mediaId, title, type, url: "", hasOfflineBlob: false };
+
+  if (type.endsWith("_file")) {
+    const fileInput = document.getElementById("mediaFileInput");
+    if (!fileInput.files || !fileInput.files[0]) {
+      return showToast("⚠️ Please select an image or video file.");
+    }
+    const file = fileInput.files[0];
+
+    // 1. Save binary Blob in IndexedDB for immediate offline playback
+    await dbSaveBlob(mediaId, file);
+    mediaEntry.hasOfflineBlob = true;
+    mediaEntry.mimeType = file.type;
+
+    // 2. Optionally upload binary payload to Google Drive via Apps Script
+    if (uploadToDrive && navigator.onLine) {
+      showToast("⏳ Uploading file to Google Drive...", 6000);
+      try {
+        const base64Data = await fileToBase64(file);
+        const res = await callAppsScriptPOST({
+          action: "upload_media",
+          fileName: `${blk.id}_${file.name}`,
+          mimeType: file.type,
+          base64Data: base64Data
+        });
+        if (res.status === "ok") {
+          mediaEntry.url = type === "video_file" ? res.previewUrl : res.directUrl;
+          mediaEntry.driveId = res.fileId;
+          showToast("✅ Uploaded to Drive & saved offline!");
+        } else {
+          showToast("⚠️ Saved offline, Drive upload failed: " + res.message);
+        }
+      } catch (err) {
+        showToast("⚠️ Saved offline only (Cloud unreachable).");
+      }
+    } else {
+      showToast("✅ Saved locally for offline viewing.");
+    }
+  } else {
+    const rawUrl = document.getElementById("mediaUrlInput").value.trim();
+    if (!rawUrl) return showToast("⚠️ Please enter a valid URL.");
+    mediaEntry.url = formatGoogleDriveUrl(rawUrl, type === "video_link");
+    showToast("✅ Media link added.");
+  }
+
+  blk.media = blk.media || [];
+  blk.media.push(mediaEntry);
+  await dbSaveBlock(blk);
+  closeModal("mediaModal");
+  await renderMediaGallery(blk);
+}
+
+async function renderMediaGallery(blk) {
+  const grid = document.getElementById("mediaGrid");
+  grid.innerHTML = "";
+  const items = blk.media || [];
+
+  if (items.length === 0) {
+    grid.innerHTML = `<p style="color:var(--text-muted); font-size:13px;">No custom USG images or videos attached yet.</p>`;
+    return;
+  }
+
+  for (const item of items) {
+    const offlineBlob = await dbGetBlob(item.id);
+    const card = document.createElement("div");
+    card.className = "media-card";
+
+    let frameHtml = "";
+    if (offlineBlob) {
+      const objectUrl = URL.createObjectURL(offlineBlob);
+      if (offlineBlob.type.startsWith("video/")) {
+        frameHtml = `<video src="${objectUrl}" controls playsinline loop muted></video>`;
+      } else {
+        frameHtml = `<img src="${objectUrl}" alt="${escapeHtml(item.title)}" />`;
+      }
+    } else if (item.url) {
+      if (item.type.includes("video") || item.url.includes("/preview") || item.url.includes("youtube.com/embed")) {
+        frameHtml = `<iframe src="${escapeHtml(item.url)}" allow="autoplay; fullscreen"></iframe>`;
+      } else {
+        frameHtml = `<img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.title)}" />`;
+      }
+    } else {
+      frameHtml = `<span style="color:#fff; font-size:12px;">Media unavailable offline</span>`;
+    }
+
+    const statusBadge = offlineBlob
+      ? `<span class="badge-offline">OFFLINE CACHED</span>`
+      : `<span class="badge-online">CLOUD LINK</span>`;
+
+    // Allow caching direct external images/mp4s offline
+    const canCacheBtn = (!offlineBlob && item.url && !item.url.includes("/preview") && !item.url.includes("youtube"))
+      ? `<button class="sm" onclick="cacheRemoteMediaOffline('${item.id}')">⬇️ Save Offline</button>`
+      : "";
+
+    card.innerHTML = `
+      <div class="media-frame">${frameHtml}</div>
+      <div class="media-info">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <strong style="font-size:13px;">${escapeHtml(item.title)}</strong>
+          ${statusBadge}
+        </div>
+        <div class="media-actions">
+          ${canCacheBtn}
+          <button class="sm danger" onclick="removeMediaItem('${item.id}')">Remove</button>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  }
+}
+
+async function cacheRemoteMediaOffline(mediaId) {
+  const blk = allBlocks.find(b => b.id === currentBlockId);
+  const item = blk.media.find(m => m.id === mediaId);
+  if (!item || !item.url) return;
+
+  showToast("⏳ Downloading media to phone...", 5000);
+  try {
+    const resp = await fetch(item.url);
+    const blob = await resp.blob();
+    await dbSaveBlob(mediaId, blob);
+    item.hasOfflineBlob = true;
+    await dbSaveBlock(blk);
+    showToast("✅ Cached offline on phone!");
+    await renderMediaGallery(blk);
+  } catch (e) {
+    showToast("⚠️ Cannot auto-download (CORS restricted). Upload directly to cache offline.");
+  }
+}
+
+async function removeMediaItem(mediaId) {
+  const blk = allBlocks.find(b => b.id === currentBlockId);
+  blk.media = (blk.media || []).filter(m => m.id !== mediaId);
+  await dbDeleteBlob(mediaId);
+  await dbSaveBlock(blk);
+  await renderMediaGallery(blk);
+  showToast("Media removed.");
+}
+
+// ============================================================================
+// 6. GOOGLE APPS SCRIPT CLOUD SYNC (CENTRAL REPO + PERSONAL GAS)
+// ============================================================================
+function openCloudModal() {
+  loadCloudSettingsToUI();
+  openModal("cloudModal");
+}
+
+function toggleCloudModeUI() {
+  const mode = document.getElementById("cloudMode").value;
+  document.getElementById("centralRepoBox").classList.toggle("hidden", mode !== "central");
+  document.getElementById("personalRepoBox").classList.toggle("hidden", mode !== "personal");
+}
+
+function loadCloudSettingsToUI() {
+  const cfg = getCloudConfig();
+  document.getElementById("cloudMode").value = cfg.mode;
+  document.getElementById("premiumKeyInput").value = cfg.premiumKey;
+  document.getElementById("adminPassInput").value = cfg.adminPassword;
+  document.getElementById("personalGasUrl").value = cfg.personalUrl;
+  toggleCloudModeUI();
+}
+
+function saveCloudSettings() {
+  const cfg = {
+    mode: document.getElementById("cloudMode").value,
+    premiumKey: document.getElementById("premiumKeyInput").value.trim(),
+    adminPassword: document.getElementById("adminPassInput").value.trim(),
+    personalUrl: document.getElementById("personalGasUrl").value.trim()
+  };
+  localStorage.setItem("sonoblock_cloud_cfg", JSON.stringify(cfg));
+  showToast("✅ Cloud settings saved.");
+}
+
+function getCloudConfig() {
+  try {
+    return JSON.parse(localStorage.getItem("sonoblock_cloud_cfg")) || {
+      mode: "central", premiumKey: "", adminPassword: "", personalUrl: ""
+    };
+  } catch {
+    return { mode: "central", premiumKey: "", adminPassword: "", personalUrl: "" };
+  }
+}
+
+function getActiveGasUrl() {
+  const cfg = getCloudConfig();
+  if (cfg.mode === "central") return DEVELOPER_CENTRAL_GAS_URL;
+  return cfg.personalUrl;
+}
+
+async function pullFromCloud() {
+  saveCloudSettings();
+  const cfg = getCloudConfig();
+  const url = getActiveGasUrl();
+  if (!url || url.includes("YOUR_DEPLOYED_SCRIPT_ID")) {
+    return showToast("⚠️ Configure a valid Apps Script Web App URL first.");
+  }
+
+  showToast("⏳ Pulling blocks from Google Drive...", 6000);
+  try {
+    const queryKey = encodeURIComponent(cfg.adminPassword || cfg.premiumKey);
+    const fullUrl = `${url}?action=pull&mode=${cfg.mode}&key=${queryKey}`;
+    const res = await fetch(fullUrl);
+    const data = await res.json();
+
+    if (data.status !== "ok") {
+      return showToast("❌ " + (data.message || "Sync failed."));
+    }
+
+    for (const remoteBlk of data.blocks) {
+      await dbSaveBlock(remoteBlk);
+    }
+    allBlocks = await dbGetAllBlocks();
+    renderBlockList();
+    closeModal("cloudModal");
+    showToast(`✅ Synced ${data.blocks.length} blocks to phone!`);
+  } catch (err) {
+    showToast("❌ Network or CORS error pulling from Apps Script.");
+  }
+}
+
+async function callAppsScriptPOST(payloadObj) {
+  const cfg = getCloudConfig();
+  const url = getActiveGasUrl();
+  if (!url || url.includes("YOUR_DEPLOYED_SCRIPT_ID")) {
+    throw new Error("Missing Apps Script URL");
+  }
+  payloadObj.mode = cfg.mode;
+  payloadObj.adminPassword = cfg.adminPassword;
+
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" }, // Avoids CORS preflight issues with GAS
+    body: JSON.stringify(payloadObj)
+  });
+  return await res.json();
+}
+
+async function pushSingleBlockToCloud() {
+  const blk = allBlocks.find(b => b.id === currentBlockId);
+  if (!blk) return;
+  showToast("⏳ Pushing block to Google Drive...", 5000);
+  try {
+    const res = await callAppsScriptPOST({ action: "save_block", block: blk });
+    if (res.status === "ok") {
+      showToast("✅ Block pushed to Cloud!");
+    } else {
+      showToast("❌ " + res.message);
+    }
+  } catch (e) {
+    showToast("❌ Cloud push failed. Check Cloud Settings.");
+  }
+}
+
+async function pushAllToCloud() {
+  saveCloudSettings();
+  showToast("⏳ Pushing all local blocks to Cloud...", 8000);
+  let successCount = 0;
+  try {
+    for (const blk of allBlocks) {
+      const res = await callAppsScriptPOST({ action: "save_block", block: blk });
+      if (res.status === "ok") {
+        successCount++;
+      } else {
+        return showToast("❌ Stopped: " + res.message);
+      }
+    }
+    showToast(`✅ Pushed ${successCount} blocks to Cloud!`);
+    closeModal("cloudModal");
+  } catch (e) {
+    showToast("❌ Push failed. Check URL & internet connection.");
+  }
+}
+
+// ============================================================================
+// 7. UTILITIES
+// ============================================================================
+function openModal(id) { document.getElementById(id).classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(",")[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function escapeHtml(str) {
+  if (!str) return "";
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+</script>
+</body>
+</html>
