@@ -495,15 +495,98 @@
       .banner-icon-col { width: 58px; height: 76px; }
       .cards-row { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 14px; }
     }
+  
+    /* Login Screen Overlay */
+    #loginOverlay {
+      position: fixed; inset: 0; background: var(--bg);
+      z-index: 500; display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .login-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      box-shadow: 0 8px 30px rgba(15, 23, 42, 0.12); width: 100%; max-width: 440px; padding: 28px 24px;
+    }
+    .login-role-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 18px 0 14px; }
+    .role-tab {
+      padding: 10px; border: 2px solid var(--border); border-radius: 8px; text-align: center;
+      font-weight: 700; font-size: 13px; cursor: pointer; background: var(--bg); color: var(--text-muted);
+    }
+    .role-tab.active { border-color: var(--primary); color: var(--primary); background: var(--surface); }
+    .role-badge {
+      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 12px;
+      text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .role-badge.admin { background: #dbeafe; color: #1d4ed8; }
+    .role-badge.user { background: #dcfce7; color: #15803d; }
+
+    /* Hide admin-only edit/upload controls when logged in as User */
+    body.role-user .admin-only { display: none !important; }
+
+    /* Diagnostics Console */
+    .diag-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; margin-top: 14px;
+    }
+    .diag-log {
+      background: #0f172a; color: #e2e8f0; font-family: monospace; font-size: 11.5px;
+      padding: 10px; border-radius: 6px; margin-top: 10px; max-height: 150px; overflow-y: auto;
+      white-space: pre-wrap; word-break: break-word;
+    }
+
   </style>
 </head>
 <body>
+
+<!-- ====================================================================== -->
+<!-- DUAL LOGIN SCREEN: ADMIN vs COMMON USER                                -->
+<!-- ====================================================================== -->
+<div id="loginOverlay">
+  <div class="login-card">
+    <h2 style="font-size:21px; font-weight:800; text-align:center;">USG Blocks Manual</h2>
+    <p style="font-size:12.5px; color:var(--text-muted); text-align:center; margin-top:4px;">
+      Select your access mode to continue
+    </p>
+
+    <div class="login-role-tabs">
+      <div class="role-tab active" id="tabLoginUser" onclick="selectLoginRole('user')">
+        👤 User Login<br/><small style="font-weight:500;">View & Offline Sync</small>
+      </div>
+      <div class="role-tab" id="tabLoginAdmin" onclick="selectLoginRole('admin')">
+        🔐 Admin Login<br/><small style="font-weight:500;">Edit & Upload Repo</small>
+      </div>
+    </div>
+
+    <div id="loginUserFields">
+      <div class="form-group">
+        <label>Premium License Key (Optional for offline default blocks)</label>
+        <input type="password" id="loginUserKey" placeholder="Enter Premium Key (e.g., RA-PRO-2026)" />
+      </div>
+      <button class="primary" style="width:100%; justify-content:center; padding:10px;" onclick="performLogin('user')">
+        Continue as User
+      </button>
+    </div>
+
+    <div id="loginAdminFields" class="hidden">
+      <div class="form-group">
+        <label>Admin Master Password</label>
+        <input type="password" id="loginAdminPass" placeholder="Enter Admin Password" />
+      </div>
+      <button class="primary" style="width:100%; justify-content:center; padding:10px;" onclick="performLogin('admin')">
+        Login as Admin
+      </button>
+    </div>
+
+    <div id="loginStatusMsg" style="font-size:12px; margin-top:10px; text-align:center; color:var(--danger);"></div>
+  </div>
+</div>
+
 
 <header>
   <div class="brand" onclick="showListView()">
     <h1 id="appHeaderTitle">USG Blocks Manual</h1>
   </div>
   <div class="header-actions">
+    <span id="activeRoleBadge" class="role-badge user">USER</span>
+    <button onclick="openLoginModal()" title="Switch Admin / User">⇄ Role</button>
     <button onclick="openSettingsModal()">⚙️ Settings</button>
     <button onclick="openCloudModal()">☁️ Sync</button>
     <button onclick="toggleTheme()" id="themeBtn" title="Toggle Theme">🌙</button>
@@ -516,7 +599,7 @@
 <div id="listView" class="home-container">
   <div class="home-toolbar">
     <input type="text" id="searchInput" placeholder="Search nerve block, target, dermatome, or indication..." oninput="renderGroupedHome()" />
-    <button class="primary" onclick="openBlockEditor()">+ Add Custom Block</button>
+    <button class="primary admin-only" onclick="openBlockEditor()">+ Add Custom Block</button>
   </div>
   <div id="groupedRegionsContainer"></div>
 </div>
@@ -528,11 +611,11 @@
   <div class="detail-subnav">
     <button onclick="showListView()">← All Blocks</button>
     <div style="display:flex; gap:6px; flex-wrap:wrap;">
-      <button onclick="triggerCoverPreviewUpload(currentBlockId)">🖼️ Edit Preview Image</button>
-      <button onclick="scrollToUploadManager()">📤 Upload Media</button>
-      <button onclick="editCurrentBlock()">✏️ Edit Text</button>
-      <button class="primary" onclick="pushSingleBlockToCloud()">☁️ Push</button>
-      <button class="danger" onclick="deleteCurrentBlock()">🗑️</button>
+      <button class="admin-only" onclick="triggerCoverPreviewUpload(currentBlockId)">🖼️ Edit Preview Image</button>
+      <button class="admin-only" onclick="scrollToUploadManager()">📤 Upload Media</button>
+      <button class="admin-only" onclick="editCurrentBlock()">✏️ Edit Text</button>
+      <button class="primary admin-only" onclick="pushSingleBlockToCloud()">☁️ Push</button>
+      <button class="danger admin-only" onclick="deleteCurrentBlock()">🗑️</button>
     </div>
   </div>
 
@@ -611,7 +694,7 @@
 
   <!-- UNIFIED MULTI-IMAGE & VIDEO UPLOAD MANAGER -->
   <div style="max-width:1120px; margin:0 auto; padding:0 16px;">
-    <div class="upload-manager-box" id="uploadManagerSection">
+    <div class="upload-manager-box admin-only" id="uploadManagerSection">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
         <div>
           <h3 style="font-size:16px;">Block Media Library (Offline Phone Storage + Google Drive Sync)</h3>
@@ -880,8 +963,19 @@
     <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;">
       <button onclick="saveCloudSettings()">💾 Save Settings</button>
       <button class="primary" onclick="pullFromCloud()">⬇️ Pull & Sync</button>
-      <button class="accent" onclick="pushAllToCloud()">⬆️ Push All to Cloud</button>
-      <button class="sm" onclick="resetToDefaultDatabase()" style="margin-left:auto;">↻ Restore Defaults</button>
+      <button class="accent admin-only" onclick="pushAllToCloud()">⬆️ Push All to Cloud</button>
+      <button class="sm admin-only" onclick="resetToDefaultDatabase()" style="margin-left:auto;">↻ Restore Defaults</button>
+    </div>
+
+    <div class="diag-box">
+      <strong style="font-size:12.5px;">🔧 Built-in Connection & Upload Tester</strong>
+      <p style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">Verify directly inside the app whether Google Apps Script is reachable and writing to Drive/Sheet.</p>
+      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+        <button class="sm" onclick="testGasPing()">1. Test Ping</button>
+        <button class="sm admin-only" onclick="testGasUpload()">2. Test Upload to Drive</button>
+        <button class="sm" onclick="testGasPull()">3. Test Pull from Sheet</button>
+      </div>
+      <div id="diagLog" class="diag-log">Ready. Click a test button above to check live status...</div>
     </div>
   </div>
 </div>
@@ -897,7 +991,7 @@
 // ============================================================================
 // 1. CONFIGURATION & CLINICAL FREQUENCY SORT ORDER
 // ============================================================================
-const DEVELOPER_CENTRAL_GAS_URL = "https://script.google.com/macros/s/AKfycbx-w7msg8wpITmH2opIDajo-1eveqf3yNUSlcZZbz9Skmb87uNAlIh1qEKyiluyFaQ/exec";
+const DEVELOPER_CENTRAL_GAS_URL = "https://https://script.google.com/macros/s/AKfycbypgouEiDl0bAX9MXSVk6OHZuQwHY7U6V8Ucf9Tupukor9sF8q3-EUIwNEpXROAC7oE/exec/exec";
 
 const REGION_GROUPS = [
   { key: "Upper Extremity", title: "Upper Extremity Blocks" },
@@ -4818,6 +4912,150 @@ function escapeHtml(str) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 }
+
+// ============================================================================
+// 10. DUAL LOGIN (ADMIN / USER) & BUILT-IN DIAGNOSTICS TESTER
+// ============================================================================
+function selectLoginRole(role) {
+  document.getElementById("tabLoginUser").classList.toggle("active", role === "user");
+  document.getElementById("tabLoginAdmin").classList.toggle("active", role === "admin");
+  document.getElementById("loginUserFields").classList.toggle("hidden", role !== "user");
+  document.getElementById("loginAdminFields").classList.toggle("hidden", role !== "admin");
+  document.getElementById("loginStatusMsg").textContent = "";
+}
+
+function applyActiveRole(role) {
+  localStorage.setItem("usg_manual_role", role);
+  const badge = document.getElementById("activeRoleBadge");
+  if (role === "admin") {
+    document.body.classList.remove("role-user");
+    badge.textContent = "ADMIN";
+    badge.className = "role-badge admin";
+  } else {
+    document.body.classList.add("role-user");
+    badge.textContent = "USER";
+    badge.className = "role-badge user";
+  }
+}
+
+function openLoginModal() {
+  document.getElementById("loginOverlay").classList.remove("hidden");
+  document.getElementById("loginStatusMsg").textContent = "";
+}
+
+async function performLogin(role) {
+  const msgEl = document.getElementById("loginStatusMsg");
+  msgEl.textContent = "";
+
+  const cfg = getCloudConfig();
+  if (role === "admin") {
+    const pass = document.getElementById("loginAdminPass").value.trim();
+    if (!pass) {
+      msgEl.textContent = "Please enter the Admin Password.";
+      return;
+    }
+    const url = getActiveGasUrl();
+    if (url && !url.includes("YOUR_DEPLOYED_SCRIPT_ID") && navigator.onLine) {
+      msgEl.style.color = "var(--text-muted)";
+      msgEl.textContent = "Verifying Admin Password with Google Apps Script...";
+      try {
+        const res = await fetch(`${url}?action=login&role=admin&mode=${cfg.mode}&key=${encodeURIComponent(pass)}`);
+        const data = await res.json();
+        if (data.status !== "ok") {
+          msgEl.style.color = "var(--danger)";
+          msgEl.textContent = data.message || "Invalid Admin Password.";
+          return;
+        }
+      } catch (e) {
+        msgEl.style.color = "var(--warning)";
+        msgEl.textContent = "Could not reach Apps Script; logged in locally as Admin.";
+      }
+    }
+    cfg.adminPassword = pass;
+    localStorage.setItem("usg_manual_cloud_cfg", JSON.stringify(cfg));
+    applyActiveRole("admin");
+    document.getElementById("loginOverlay").classList.add("hidden");
+    showToast("✅ Logged in as Admin");
+  } else {
+    const key = document.getElementById("loginUserKey").value.trim();
+    if (key) {
+      cfg.premiumKey = key;
+      localStorage.setItem("usg_manual_cloud_cfg", JSON.stringify(cfg));
+    }
+    applyActiveRole("user");
+    document.getElementById("loginOverlay").classList.add("hidden");
+    showToast("✅ Logged in as User (View & Offline Sync)");
+  }
+}
+
+function logDiag(text) {
+  const el = document.getElementById("diagLog");
+  if (!el) return;
+  el.textContent = text;
+}
+
+async function testGasPing() {
+  saveCloudSettings();
+  const url = getActiveGasUrl();
+  if (!url || url.includes("YOUR_DEPLOYED_SCRIPT_ID")) {
+    return logDiag("❌ Error: No valid Google Apps Script URL configured yet.");
+  }
+  logDiag("⏳ Sending PING to: " + url + " ...");
+  try {
+    const res = await fetch(`${url}?action=ping`);
+    const data = await res.json();
+    logDiag("✅ PING RESULT:\n" + JSON.stringify(data, null, 2));
+  } catch (err) {
+    logDiag("❌ PING FAILED:\n" + err.toString() + "\n\nCheck: Who has access must be 'Anyone' and URL must end in /exec");
+  }
+}
+
+async function testGasUpload() {
+  saveCloudSettings();
+  logDiag("⏳ Testing Drive upload (creating & trashing a test file)...");
+  try {
+    const res = await callAppsScriptPOST({ action: "test_upload" });
+    if (res.status === "ok") {
+      logDiag("✅ UPLOAD TEST PASSED:\n" + JSON.stringify(res, null, 2));
+    } else {
+      logDiag("❌ UPLOAD TEST REJECTED:\n" + JSON.stringify(res, null, 2));
+    }
+  } catch (err) {
+    logDiag("❌ UPLOAD TEST FAILED:\n" + err.toString());
+  }
+}
+
+async function testGasPull() {
+  saveCloudSettings();
+  const cfg = getCloudConfig();
+  const url = getActiveGasUrl();
+  if (!url || url.includes("YOUR_DEPLOYED_SCRIPT_ID")) {
+    return logDiag("❌ Error: No valid Google Apps Script URL configured yet.");
+  }
+  logDiag("⏳ Testing PULL from Google Sheet...");
+  try {
+    const queryKey = encodeURIComponent(cfg.adminPassword || cfg.premiumKey);
+    const res = await fetch(`${url}?action=pull&mode=${cfg.mode}&key=${queryKey}`);
+    const data = await res.json();
+    logDiag("✅ PULL RESULT:\n" + JSON.stringify({
+      status: data.status,
+      blockCount: (data.blocks || []).length,
+      message: data.message || "OK"
+    }, null, 2));
+  } catch (err) {
+    logDiag("❌ PULL FAILED:\n" + err.toString());
+  }
+}
+
+// Auto-apply saved role on load
+window.addEventListener("DOMContentLoaded", () => {
+  const savedRole = localStorage.getItem("usg_manual_role");
+  if (savedRole) {
+    applyActiveRole(savedRole);
+    document.getElementById("loginOverlay").classList.add("hidden");
+  }
+});
+
 </script>
 </body>
 </html>
