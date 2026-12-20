@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sonoblock-pwa-v1';
+const CACHE_NAME = 'usg-blocks-manual-v5'; // Bump this number if you ever want to force-clear caches
 const ASSETS = [
   './',
   './index.html',
@@ -10,7 +10,7 @@ self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS))
   );
-  self.skipWaiting();
+  self.skipWaiting(); // Activate new Service Worker immediately
 });
 
 self.addEventListener('activate', event => {
@@ -19,17 +19,26 @@ self.addEventListener('activate', event => {
       Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
     )
   );
-  self.clients.claim();
+  self.clients.claim(); // Take control of open tabs immediately
 });
 
 self.addEventListener('fetch', event => {
-  // Do not cache Google Apps Script API calls
+  // Never cache Google Apps Script API calls
   if (event.request.url.includes('script.google.com')) {
     return;
   }
+
+  // Network-First: Always fetch the latest index.html from GitHub when online;
+  // save the fresh copy to cache, and only use cache when offline.
   event.respondWith(
-    caches.match(event.request).then(cached => {
-      return cached || fetch(event.request).catch(() => caches.match('./index.html'));
-    })
+    fetch(event.request)
+      .then(networkResponse => {
+        const responseClone = networkResponse.clone();
+        caches.open(CACHE_NAME).then(cache => {
+          cache.put(event.request, responseClone);
+        });
+        return networkResponse;
+      })
+      .catch(() => caches.match(event.request).then(cached => cached || caches.match('./index.html')))
   );
 });
