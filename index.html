@@ -897,7 +897,7 @@
 // ============================================================================
 // 1. CONFIGURATION & CLINICAL FREQUENCY SORT ORDER
 // ============================================================================
-const DEVELOPER_CENTRAL_GAS_URL = "https://script.google.com/macros/s/AKfycbwO17qsznrkwoii4wLkD-vU8z94LV5ARh6VbQr6mh6iS9-UvAQRLOAhZVLYvn9gJVa0/exec";
+const DEVELOPER_CENTRAL_GAS_URL = "https://script.google.com/macros/s/AKfycbx-w7msg8wpITmH2opIDajo-1eveqf3yNUSlcZZbz9Skmb87uNAlIh1qEKyiluyFaQ/exec";
 
 const REGION_GROUPS = [
   { key: "Upper Extremity", title: "Upper Extremity Blocks" },
@@ -3744,7 +3744,6 @@ window.addEventListener("DOMContentLoaded", async () => {
     }
     stored = await dbGetAllBlocks();
   }
-  await seedDefaultVisualsIfEmpty(stored);
   allBlocks = stored;
   loadCloudSettingsToUI();
   await renderGroupedHome();
@@ -3815,11 +3814,51 @@ function getBlockMediaCount(blk) {
   return { imgs, vids: (blk.videos || []).length };
 }
 
+function extractDriveFileId(url) {
+  if (!url || !url.includes("drive.google.com")) return "";
+  const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  return match ? match[1] : "";
+}
+
+function base64ToBlob(base64Data, mimeType) {
+  const binary = atob(base64Data);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return new Blob([bytes], { type: mimeType || "image/jpeg" });
+}
+
+async function fetchAndCacheDriveImage(blobKey, driveUrl) {
+  const fileId = extractDriveFileId(driveUrl);
+  if (!fileId || !navigator.onLine) return "";
+
+  const cfg = getCloudConfig();
+  const gasUrl = getActiveGasUrl();
+  if (!gasUrl || gasUrl.includes("YOUR_DEPLOYED_SCRIPT_ID")) return "";
+
+  try {
+    const queryKey = encodeURIComponent(cfg.adminPassword || cfg.premiumKey);
+    const fullUrl = `${gasUrl}?action=get_media&fileId=${fileId}&mode=${cfg.mode}&key=${queryKey}`;
+    const res = await fetch(fullUrl);
+    const data = await res.json();
+    if (data.status === "ok" && data.base64Data) {
+      const blob = base64ToBlob(data.base64Data, data.mimeType);
+      await dbSaveBlob(blobKey, blob);
+      return URL.createObjectURL(blob);
+    }
+  } catch (e) {
+    console.error("Failed to fetch Drive image:", e);
+  }
+  return "";
+}
+
 async function resolveCoverImageSrc(blk) {
   const coverBlobKey = `cover__${blk.id}`;
   const blob = await dbGetBlob(coverBlobKey);
   if (blob) return URL.createObjectURL(blob);
-  return blk.cover_image_url || "";
+  if (blk.cover_image_url) {
+    return await fetchAndCacheDriveImage(coverBlobKey, blk.cover_image_url);
+  }
+  return "";
 }
 
 async function renderGroupedHome() {
@@ -4079,7 +4118,10 @@ async function resolveMediaSrc(item) {
   if (!item) return "";
   const blob = await dbGetBlob(item.id);
   if (blob) return URL.createObjectURL(blob);
-  return item.url || "";
+  if (item.url) {
+    return await fetchAndCacheDriveImage(item.id, item.url);
+  }
+  return "";
 }
 
 async function toggleUsgLabels() {
@@ -4592,9 +4634,6 @@ async function saveBlockFromEditor() {
     visual_assets: existing?.visual_assets || {},
     videos: existing?.videos || []
   };
-  if (!blockObj.cover_image_url) {
-    blockObj.cover_image_url = generateBlockSchematicDataUri(blockObj);
-  }
 
   await dbSaveBlock(blockObj);
   allBlocks = await dbGetAllBlocks();
@@ -4617,9 +4656,7 @@ async function resetToDefaultDatabase() {
   for (const blk of DEFAULT_BLOCKS) {
     await dbSaveBlock(blk);
   }
-  let stored = await dbGetAllBlocks();
-  await seedDefaultVisualsIfEmpty(stored);
-  allBlocks = stored;
+  allBlocks = await dbGetAllBlocks();
   await renderGroupedHome();
   closeModal("cloudModal");
   showToast("✅ Restored default nerve blocks.");
@@ -4780,122 +4817,6 @@ function escapeHtml(str) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
-}
-
-// ============================================================================
-// 10. BUILT-IN OPEN-LICENSE & PROCEDURAL ANATOMY / COVER GENERATOR
-// ============================================================================
-const OPEN_SOURCE_ANATOMY_MAP = {
-  // Shared Brachial Plexus Vector Diagram (Public Domain - Wikimedia Commons)
-  brachial_plexus_svg: "https://upload.wikimedia.org/wikipedia/commons/3/34/Brachial_plexus_2.svg",
-  // Lower Extremity Femoral/Saphenous/LFCN Diagram (Public Domain)
-  femoral_plexus_jpg: "https://upload.wikimedia.org/wikipedia/commons/5/53/Nervusfemoralis.jpg",
-  // Femoral Nerve Block Ergonomics Photo (CC-BY-SA 3.0)
-  femoral_ergo_jpg: "https://upload.wikimedia.org/wikipedia/commons/e/e1/Fermoral_nerve_block.jpg"
-};
-
-function generateBlockSchematicDataUri(blk) {
-  const regionColors = {
-    "Upper Extremity": { bg: "#eff6ff", accent: "#1d4ed8", badge: "UPPER LIMB" },
-    "Lower Extremity": { bg: "#f0fdf4", accent: "#15803d", badge: "LOWER LIMB" },
-    "Truncal & Thoracic Wall": { bg: "#fffbeb", accent: "#b45309", badge: "TRUNCAL" },
-    "Head, Neck & Neuraxial": { bg: "#faf5ff", accent: "#7e22ce", badge: "HEAD/NEURAXIAL" }
-  };
-  const palette = regionColors[blk.region] || { bg: "#f8fafc", accent: "#334155", badge: "USG BLOCK" };
-  const probe = (blk.ergonomics_and_setup?.probe_selection || "Linear 10-15 MHz").split("(")[0].trim();
-  const vol = blk.needle_trajectory_and_dosing?.optimal_volume || "";
-  const shortTitle = blk.name.replace(" Brachial Plexus Block", "").replace(" Block", "");
-
-  const svg = `
-  <svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400">
-    <rect width="300" height="400" fill="${palette.bg}" />
-    <rect x="14" y="14" width="272" height="372" rx="12" fill="#ffffff" stroke="${palette.accent}" stroke-width="2" stroke-opacity="0.25"/>
-    
-    <!-- Region Pill -->
-    <rect x="28" y="28" width="136" height="24" rx="12" fill="${palette.accent}" />
-    <text x="96" y="44" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#ffffff" text-anchor="middle">${palette.badge}</text>
-
-    <!-- Stylized Ultrasound Probe & Acoustic Beam -->
-    <rect x="112" y="78" width="76" height="26" rx="5" fill="#1e293b" />
-    <rect x="122" y="104" width="56" height="7" rx="2" fill="${palette.accent}" />
-    <polygon points="122,111 178,111 224,235 76,235" fill="${palette.accent}" fill-opacity="0.10" />
-    
-    <!-- Nerve Target Cross-Section (Honeycomb Fascicles) -->
-    <circle cx="150" cy="182" r="26" fill="#fef08a" stroke="#ca8a04" stroke-width="2.5" />
-    <circle cx="143" cy="176" r="5" fill="#ca8a04" />
-    <circle cx="158" cy="177" r="4.5" fill="#ca8a04" />
-    <circle cx="148" cy="191" r="5.5" fill="#ca8a04" />
-    <circle cx="159" cy="189" r="3.5" fill="#ca8a04" />
-
-    <!-- In-Plane Echogenic Needle Trajectory -->
-    <line x1="56" y1="138" x2="132" y2="176" stroke="#dc2626" stroke-width="3" stroke-dasharray="6,3" />
-    <polygon points="136,178 126,170 124,179" fill="#dc2626" />
-
-    <!-- Clinical Quick-Specs Footer -->
-    <line x1="28" y1="258" x2="272" y2="258" stroke="#e2e8f0" stroke-width="1.5" />
-    <text x="150" y="284" font-family="Arial, sans-serif" font-size="13.5" font-weight="bold" fill="#0f172a" text-anchor="middle">${escapeXmlSvg(shortTitle.slice(0, 26))}</text>
-    <text x="150" y="314" font-family="Arial, sans-serif" font-size="11" fill="#475569" text-anchor="middle">Probe: ${escapeXmlSvg(probe.slice(0, 28))}</text>
-    <text x="150" y="336" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="${palette.accent}" text-anchor="middle">Vol: ${escapeXmlSvg(vol.slice(0, 28))}</text>
-  </svg>`;
-  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-}
-
-function escapeXmlSvg(str) {
-  return String(str || "").replace(/[<>&'"]/g, c => ({
-    "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;"
-  }[c]));
-}
-
-async function seedDefaultVisualsIfEmpty(blocks) {
-  const brachialIds = [
-    "interscalene_brachial_plexus", "superior_trunk_block",
-    "supraclavicular_brachial_plexus", "infraclavicular_brachial_plexus",
-    "axillary_brachial_plexus"
-  ];
-  const femoralIds = [
-    "femoral_nerve_block", "infrainguinal_fascia_iliaca",
-    "suprainguinal_fascia_iliaca", "lateral_femoral_cutaneous_nerve",
-    "adductor_canal_block"
-  ];
-
-  for (const blk of blocks) {
-    let modified = false;
-    blk.visual_assets = blk.visual_assets || {};
-    const existingCoverBlob = await dbGetBlob(`cover__${blk.id}`);
-
-    if (!blk.cover_image_url && !existingCoverBlob) {
-      blk.cover_image_url = generateBlockSchematicDataUri(blk);
-      modified = true;
-    }
-    if (brachialIds.includes(blk.id) && !(blk.visual_assets.anatomical_illustration || []).length) {
-      blk.visual_assets.anatomical_illustration = [{
-        id: `wikimedia_bp_${blk.id}`,
-        caption: "Brachial Plexus Anatomy (Public Domain - Wikimedia Commons)",
-        url: OPEN_SOURCE_ANATOMY_MAP.brachial_plexus_svg
-      }];
-      modified = true;
-    }
-    if (femoralIds.includes(blk.id) && !(blk.visual_assets.anatomical_illustration || []).length) {
-      blk.visual_assets.anatomical_illustration = [{
-        id: `wikimedia_fem_${blk.id}`,
-        caption: "Femoral, LFCN & Saphenous Nerve Anatomy (Public Domain)",
-        url: OPEN_SOURCE_ANATOMY_MAP.femoral_plexus_jpg
-      }];
-      modified = true;
-    }
-    if (blk.id === "femoral_nerve_block" && !(blk.visual_assets.ergonomics_image || []).length) {
-      blk.visual_assets.ergonomics_image = [{
-        id: "wikimedia_fem_ergo",
-        caption: "Femoral Nerve Block Probe & Needle Setup (CC-BY-SA 3.0)",
-        url: OPEN_SOURCE_ANATOMY_MAP.femoral_ergo_jpg
-      }];
-      modified = true;
-    }
-
-    if (modified) {
-      await dbSaveBlock(blk);
-    }
-  }
 }
 </script>
 </body>
