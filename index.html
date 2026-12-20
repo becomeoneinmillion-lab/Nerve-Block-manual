@@ -537,48 +537,71 @@
 <body>
 
 <!-- ====================================================================== -->
-<!-- DUAL LOGIN SCREEN: ADMIN vs COMMON USER                                -->
+<!-- USER ID + PASSWORD LOGIN & REGISTRATION SCREEN                         -->
 <!-- ====================================================================== -->
 <div id="loginOverlay">
   <div class="login-card">
     <h2 style="font-size:21px; font-weight:800; text-align:center;">USG Blocks Manual</h2>
     <p style="font-size:12.5px; color:var(--text-muted); text-align:center; margin-top:4px;">
-      Select your access mode to continue
+      Sign in with your User ID & Password
     </p>
 
     <div class="login-role-tabs">
-      <div class="role-tab active" id="tabLoginUser" onclick="selectLoginRole('user')">
-        👤 User Login<br/><small style="font-weight:500;">View & Offline Sync</small>
+      <div class="role-tab active" id="tabLoginSignIn" onclick="selectAuthTab('signin')">
+        🔐 Sign In
       </div>
-      <div class="role-tab" id="tabLoginAdmin" onclick="selectLoginRole('admin')">
-        🔐 Admin Login<br/><small style="font-weight:500;">Edit & Upload Repo</small>
+      <div class="role-tab" id="tabLoginRegister" onclick="selectAuthTab('register')">
+        ✨ Create Account
       </div>
     </div>
 
-    <div id="loginUserFields">
+    <!-- SIGN IN FORM (Works for both Admin and Users!) -->
+    <div id="loginSignInFields">
       <div class="form-group">
-        <label>Premium License Key (Optional for offline default blocks)</label>
-        <input type="password" id="loginUserKey" placeholder="Enter Premium Key (e.g., RA-PRO-2026)" />
+        <label>User ID</label>
+        <input type="text" id="loginUserId" placeholder="e.g., dr.nk or user01" autocomplete="username" />
       </div>
-      <button class="primary" style="width:100%; justify-content:center; padding:10px;" onclick="performLogin('user')">
-        Continue as User
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" />
+      </div>
+      <button class="primary" style="width:100%; justify-content:center; padding:10px;" onclick="performUserLogin()">
+        Sign In
+      </button>
+      <button style="width:100%; justify-content:center; padding:8px; margin-top:8px; font-size:12px;" onclick="continueOfflineMode()">
+        Continue Offline (View Local Blocks Only)
       </button>
     </div>
 
-    <div id="loginAdminFields" class="hidden">
+    <!-- CREATE ACCOUNT FORM -->
+    <div id="loginRegisterFields" class="hidden">
       <div class="form-group">
-        <label>Admin Master Password</label>
-        <input type="password" id="loginAdminPass" placeholder="Enter Admin Password" />
+        <label>Full Name (without "Dr.") *</label>
+        <input type="text" id="regName" placeholder="e.g., Aravind" />
       </div>
-      <button class="primary" style="width:100%; justify-content:center; padding:10px;" onclick="performLogin('admin')">
-        Login as Admin
+      <div class="form-group">
+        <label>Email Address *</label>
+        <input type="email" id="regEmail" placeholder="e.g., doctor@example.com" />
+      </div>
+      <div class="form-group">
+        <label>Choose User ID *</label>
+        <input type="text" id="regUserId" placeholder="e.g., dr.aravind (no spaces)" />
+      </div>
+      <div class="form-group">
+        <label>Choose Password *</label>
+        <input type="password" id="regPassword" placeholder="Minimum 6 characters" />
+      </div>
+      <button class="primary" style="width:100%; justify-content:center; padding:10px;" onclick="performUserRegister()">
+        Create Account
       </button>
+      <p style="font-size:11px; color:var(--text-muted); text-align:center; margin-top:8px;">
+        New accounts are saved as <strong>pending</strong> until approved by Admin.
+      </p>
     </div>
 
     <div id="loginStatusMsg" style="font-size:12px; margin-top:10px; text-align:center; color:var(--danger);"></div>
   </div>
 </div>
-
 
 <header>
   <div class="brand" onclick="showListView()">
@@ -586,7 +609,8 @@
   </div>
   <div class="header-actions">
     <span id="activeRoleBadge" class="role-badge user">USER</span>
-    <button onclick="openLoginModal()" title="Switch Admin / User">⇄ Role</button>
+    <button class="admin-only" onclick="openUsersModal()" title="Manage Users">👥 Users</button>
+    <button onclick="openLoginModal()" title="Sign Out / Switch Account">⇄ Logout</button>
     <button onclick="openSettingsModal()">⚙️ Settings</button>
     <button onclick="openCloudModal()">☁️ Sync</button>
     <button onclick="toggleTheme()" id="themeBtn" title="Toggle Theme">🌙</button>
@@ -980,6 +1004,50 @@
   </div>
 </div>
 
+
+<!-- MODAL: ADMIN USER MANAGEMENT -->
+<div class="modal-backdrop" id="usersModal">
+  <div class="modal" style="max-width:780px;">
+    <div class="modal-header">
+      <h3>👥 Manage Users (Central Repository)</h3>
+      <button class="sm" onclick="closeModal('usersModal')">✕</button>
+    </div>
+
+    <div style="background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:14px;">
+      <strong style="font-size:13px;">+ Create New Active User Directly</strong>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:8px; margin-top:8px;">
+        <input type="text" id="adminNewUserId" placeholder="User ID (e.g., dr.raj)" />
+        <input type="text" id="adminNewUserPass" placeholder="Password" />
+        <input type="text" id="adminNewUserName" placeholder="Name (e.g., Raj)" />
+        <input type="date" id="adminNewUserExpiry" title="Expiry Date" />
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; flex-wrap:wrap; gap:8px;">
+        <button class="primary sm" onclick="adminCreateUser()">+ Create Active User</button>
+        <button class="sm" onclick="loadUsersList()">↻ Refresh Users List</button>
+      </div>
+    </div>
+
+    <div id="usersListStatus" style="font-size:12px; color:var(--text-muted); margin-bottom:8px;"></div>
+    <div style="overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; font-size:12px;">
+        <thead>
+          <tr style="background:var(--surface-alt); text-align:left;">
+            <th style="padding:8px; border-bottom:1px solid var(--border);">User ID / Name</th>
+            <th style="padding:8px; border-bottom:1px solid var(--border);">Role</th>
+            <th style="padding:8px; border-bottom:1px solid var(--border);">Status</th>
+            <th style="padding:8px; border-bottom:1px solid var(--border);">Expiry</th>
+            <th style="padding:8px; border-bottom:1px solid var(--border);">Device</th>
+            <th style="padding:8px; border-bottom:1px solid var(--border);">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="usersTableBody">
+          <tr><td colspan="6" style="padding:12px; text-align:center; color:var(--text-muted);">Click Refresh to load users from Google Sheets...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
 <!-- LIGHTBOX -->
 <div class="modal-backdrop" id="lightboxModal" onclick="closeModal('lightboxModal')">
   <img id="lightboxImg" src="" alt="Fullscreen View" />
@@ -991,7 +1059,7 @@
 // ============================================================================
 // 1. CONFIGURATION & CLINICAL FREQUENCY SORT ORDER
 // ============================================================================
-const DEVELOPER_CENTRAL_GAS_URL = "https://script.google.com/macros/s/AKfycbypgouEiDl0bAX9MXSVk6OHZuQwHY7U6V8Ucf9Tupukor9sF8q3-EUIwNEpXROAC7oE/exec";
+const DEVELOPER_CENTRAL_GAS_URL = "https://script.google.com/macros/s/AKfycbx7LOMBuCioGhfUeudxBlxIbH4L5cTr7GTuDy7T1RGci5s4yDbogUv2srM1gpqfVXCY/exec";
 
 const REGION_GROUPS = [
   { key: "Upper Extremity", title: "Upper Extremity Blocks" },
@@ -4914,13 +4982,34 @@ function escapeHtml(str) {
 }
 
 // ============================================================================
-// 10. DUAL LOGIN (ADMIN / USER) & BUILT-IN DIAGNOSTICS TESTER
+// 10. USER ID + PASSWORD AUTH, 1-DEVICE LOCK & ADMIN USER MANAGER
 // ============================================================================
-function selectLoginRole(role) {
-  document.getElementById("tabLoginUser").classList.toggle("active", role === "user");
-  document.getElementById("tabLoginAdmin").classList.toggle("active", role === "admin");
-  document.getElementById("loginUserFields").classList.toggle("hidden", role !== "user");
-  document.getElementById("loginAdminFields").classList.toggle("hidden", role !== "admin");
+function getDeviceId() {
+  let id = localStorage.getItem("usg_manual_device_id");
+  if (!id) {
+    id = "dev_" + Math.random().toString(36).substring(2, 10) + "_" + Date.now().toString(36);
+    localStorage.setItem("usg_manual_device_id", id);
+  }
+  return id;
+}
+
+function getAuthSession() {
+  try {
+    return JSON.parse(localStorage.getItem("usg_manual_auth")) || null;
+  } catch {
+    return null;
+  }
+}
+
+function saveAuthSession(session) {
+  localStorage.setItem("usg_manual_auth", JSON.stringify(session));
+}
+
+function selectAuthTab(tab) {
+  document.getElementById("tabLoginSignIn").classList.toggle("active", tab === "signin");
+  document.getElementById("tabLoginRegister").classList.toggle("active", tab === "register");
+  document.getElementById("loginSignInFields").classList.toggle("hidden", tab !== "signin");
+  document.getElementById("loginRegisterFields").classList.toggle("hidden", tab !== "register");
   document.getElementById("loginStatusMsg").textContent = "";
 }
 
@@ -4943,51 +5032,244 @@ function openLoginModal() {
   document.getElementById("loginStatusMsg").textContent = "";
 }
 
-async function performLogin(role) {
-  const msgEl = document.getElementById("loginStatusMsg");
-  msgEl.textContent = "";
+function continueOfflineMode() {
+  applyActiveRole("user");
+  document.getElementById("loginOverlay").classList.add("hidden");
+  showToast("Viewing local offline blocks.");
+}
 
-  const cfg = getCloudConfig();
-  if (role === "admin") {
-    const pass = document.getElementById("loginAdminPass").value.trim();
-    if (!pass) {
-      msgEl.textContent = "Please enter the Admin Password.";
+async function performUserLogin() {
+  const userId = document.getElementById("loginUserId").value.trim().toLowerCase();
+  const password = document.getElementById("loginPassword").value.trim();
+  const msgEl = document.getElementById("loginStatusMsg");
+  msgEl.style.color = "var(--danger)";
+
+  if (!userId || !password) {
+    msgEl.textContent = "Please enter both User ID and Password.";
+    return;
+  }
+
+  const url = getActiveGasUrl();
+  if (!url || url.includes("YOUR_DEPLOYED_SCRIPT_ID")) {
+    msgEl.textContent = "Apps Script URL is not configured in index.html yet.";
+    return;
+  }
+
+  msgEl.style.color = "var(--text-muted)";
+  msgEl.textContent = "Verifying credentials with Google Apps Script...";
+
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "login_user",
+        userId: userId,
+        password: password,
+        deviceId: getDeviceId()
+      })
+    });
+    const data = await res.json();
+
+    if (data.status !== "ok") {
+      msgEl.style.color = "var(--danger)";
+      msgEl.textContent = data.message || "Login failed.";
       return;
     }
-    const url = getActiveGasUrl();
-    if (url && !url.includes("YOUR_DEPLOYED_SCRIPT_ID") && navigator.onLine) {
-      msgEl.style.color = "var(--text-muted)";
-      msgEl.textContent = "Verifying Admin Password with Google Apps Script...";
-      try {
-        const res = await fetch(`${url}?action=login&role=admin&mode=${cfg.mode}&key=${encodeURIComponent(pass)}`);
-        const data = await res.json();
-        if (data.status !== "ok") {
-          msgEl.style.color = "var(--danger)";
-          msgEl.textContent = data.message || "Invalid Admin Password.";
-          return;
-        }
-      } catch (e) {
-        msgEl.style.color = "var(--warning)";
-        msgEl.textContent = "Could not reach Apps Script; logged in locally as Admin.";
-      }
+
+    // Save session & auto-personalize header title
+    saveAuthSession({
+      userId: data.userId,
+      password: password,
+      name: data.name || "",
+      role: data.role || "user",
+      expiryDate: data.expiryDate || ""
+    });
+
+    const cfg = getCloudConfig();
+    if (data.role === "admin") {
+      cfg.adminPassword = password;
+    } else {
+      cfg.adminPassword = "";
     }
-    cfg.adminPassword = pass;
     localStorage.setItem("usg_manual_cloud_cfg", JSON.stringify(cfg));
-    applyActiveRole("admin");
-    document.getElementById("loginOverlay").classList.add("hidden");
-    showToast("✅ Logged in as Admin");
-  } else {
-    const key = document.getElementById("loginUserKey").value.trim();
-    if (key) {
-      cfg.premiumKey = key;
-      localStorage.setItem("usg_manual_cloud_cfg", JSON.stringify(cfg));
+
+    if (data.name) {
+      localStorage.setItem("usg_manual_doctor_name", data.name);
+      applyHeaderTitle();
     }
-    applyActiveRole("user");
+
+    applyActiveRole(data.role || "user");
     document.getElementById("loginOverlay").classList.add("hidden");
-    showToast("✅ Logged in as User (View & Offline Sync)");
+    showToast(`✅ Welcome, Dr. ${data.name || data.userId} (${data.role.toUpperCase()})`);
+  } catch (e) {
+    msgEl.style.color = "var(--danger)";
+    msgEl.textContent = "Network error reaching Apps Script. Check your URL & internet.";
   }
 }
 
+async function performUserRegister() {
+  const name = document.getElementById("regName").value.trim();
+  const email = document.getElementById("regEmail").value.trim();
+  const userId = document.getElementById("regUserId").value.trim().toLowerCase().replace(/\s+/g, "");
+  const password = document.getElementById("regPassword").value.trim();
+  const msgEl = document.getElementById("loginStatusMsg");
+  msgEl.style.color = "var(--danger)";
+
+  if (!name || !email || !userId || !password) {
+    msgEl.textContent = "Please fill in all fields.";
+    return;
+  }
+  if (password.length < 6) {
+    msgEl.textContent = "Password must be at least 6 characters.";
+    return;
+  }
+
+  const url = getActiveGasUrl();
+  if (!url || url.includes("YOUR_DEPLOYED_SCRIPT_ID")) {
+    msgEl.textContent = "Apps Script URL is not configured in index.html yet.";
+    return;
+  }
+
+  msgEl.style.color = "var(--text-muted)";
+  msgEl.textContent = "Creating account...";
+
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "create_account",
+        name: name,
+        email: email,
+        userId: userId,
+        password: password,
+        deviceId: getDeviceId()
+      })
+    });
+    const data = await res.json();
+
+    if (data.status === "ok") {
+      msgEl.style.color = "var(--success)";
+      msgEl.textContent = data.message || "Account created! Awaiting Admin approval.";
+    } else {
+      msgEl.style.color = "var(--danger)";
+      msgEl.textContent = data.message || "Registration failed.";
+    }
+  } catch (e) {
+    msgEl.style.color = "var(--danger)";
+    msgEl.textContent = "Network error reaching Apps Script.";
+  }
+}
+
+// ============================================================================
+// ADMIN: MANAGE USERS MODAL
+// ============================================================================
+function openUsersModal() {
+  openModal("usersModal");
+  loadUsersList();
+}
+
+async function adminUsersPost(payload) {
+  const session = getAuthSession();
+  const cfg = getCloudConfig();
+  payload.mode = "central";
+  payload.adminUserId = session?.userId || "";
+  payload.adminPassword = session?.password || cfg.adminPassword || "";
+  return await callAppsScriptPOST(payload);
+}
+
+async function loadUsersList() {
+  const statusEl = document.getElementById("usersListStatus");
+  const tbody = document.getElementById("usersTableBody");
+  statusEl.textContent = "⏳ Loading users from Google Sheet...";
+  try {
+    const res = await adminUsersPost({ action: "list_users" });
+    if (res.status !== "ok") {
+      statusEl.textContent = "❌ " + (res.message || "Failed to load users.");
+      return;
+    }
+    const users = res.users || [];
+    statusEl.textContent = `Showing ${users.length} user(s).`;
+    tbody.innerHTML = "";
+
+    users.forEach(u => {
+      const tr = document.createElement("tr");
+      tr.style.borderBottom = "1px solid var(--border)";
+      const statusColor = u.status === "active" ? "var(--success)" : (u.status === "pending" ? "var(--warning)" : "var(--danger)");
+      tr.innerHTML = `
+        <td style="padding:8px;"><strong>${escapeHtml(u.user_id)}</strong><br/><span style="color:var(--text-muted);">${escapeHtml(u.name)}</span></td>
+        <td style="padding:8px; text-transform:uppercase;">${escapeHtml(u.role)}</td>
+        <td style="padding:8px; font-weight:700; color:${statusColor};">${escapeHtml(u.status)}</td>
+        <td style="padding:8px;">${escapeHtml(u.expiry_date || "-")}</td>
+        <td style="padding:8px; font-size:11px; color:var(--text-muted);">${u.device_id ? "Locked" : "Unlocked"}</td>
+        <td style="padding:8px;">
+          <div style="display:flex; flex-wrap:wrap; gap:4px;">
+            ${u.status !== "active" ? `<button class="sm primary" onclick="adminUpdateUser('${u.user_id}', 'active', false)">Approve</button>` : `<button class="sm danger" onclick="adminUpdateUser('${u.user_id}', 'blocked', false)">Block</button>`}
+            ${u.device_id ? `<button class="sm" onclick="adminUpdateUser('${u.user_id}', '${u.status}', true)">Unlock Device</button>` : ""}
+            <button class="sm" onclick="adminResetPassword('${u.user_id}')">Reset Pass</button>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  } catch (e) {
+    statusEl.textContent = "❌ Error loading users: " + e.toString();
+  }
+}
+
+async function adminCreateUser() {
+  const userId = document.getElementById("adminNewUserId").value.trim().toLowerCase();
+  const password = document.getElementById("adminNewUserPass").value.trim();
+  const name = document.getElementById("adminNewUserName").value.trim();
+  const expiryDate = document.getElementById("adminNewUserExpiry").value;
+  if (!userId || !password) return showToast("⚠️ User ID and Password required.");
+
+  const res = await adminUsersPost({
+    action: "admin_create_user",
+    userId, password, name, expiryDate
+  });
+  if (res.status === "ok") {
+    showToast("✅ User created!");
+    document.getElementById("adminNewUserId").value = "";
+    document.getElementById("adminNewUserPass").value = "";
+    document.getElementById("adminNewUserName").value = "";
+    loadUsersList();
+  } else {
+    showToast("❌ " + res.message);
+  }
+}
+
+async function adminUpdateUser(userId, status, clearDevice) {
+  const res = await adminUsersPost({
+    action: "update_user",
+    userId, status, clearDevice
+  });
+  if (res.status === "ok") {
+    showToast("✅ Updated " + userId);
+    loadUsersList();
+  } else {
+    showToast("❌ " + res.message);
+  }
+}
+
+async function adminResetPassword(userId) {
+  const newPass = prompt(`Enter new password for ${userId}:`);
+  if (!newPass || newPass.trim().length < 4) return;
+  const res = await adminUsersPost({
+    action: "reset_password",
+    userId, newPassword: newPass.trim()
+  });
+  if (res.status === "ok") {
+    showToast(`✅ Password reset for ${userId}`);
+  } else {
+    showToast("❌ " + res.message);
+  }
+}
+
+// ============================================================================
+// BUILT-IN DIAGNOSTICS TESTER
+// ============================================================================
 function logDiag(text) {
   const el = document.getElementById("diagLog");
   if (!el) return;
@@ -5014,7 +5296,11 @@ async function testGasUpload() {
   saveCloudSettings();
   logDiag("⏳ Testing Drive upload (creating & trashing a test file)...");
   try {
-    const res = await callAppsScriptPOST({ action: "test_upload" });
+    const session = getAuthSession();
+    const res = await callAppsScriptPOST({
+      action: "test_upload",
+      adminUserId: session?.userId || ""
+    });
     if (res.status === "ok") {
       logDiag("✅ UPLOAD TEST PASSED:\n" + JSON.stringify(res, null, 2));
     } else {
@@ -5028,14 +5314,16 @@ async function testGasUpload() {
 async function testGasPull() {
   saveCloudSettings();
   const cfg = getCloudConfig();
+  const session = getAuthSession();
   const url = getActiveGasUrl();
   if (!url || url.includes("YOUR_DEPLOYED_SCRIPT_ID")) {
     return logDiag("❌ Error: No valid Google Apps Script URL configured yet.");
   }
   logDiag("⏳ Testing PULL from Google Sheet...");
   try {
-    const queryKey = encodeURIComponent(cfg.adminPassword || cfg.premiumKey);
-    const res = await fetch(`${url}?action=pull&mode=${cfg.mode}&key=${queryKey}`);
+    const queryKey = encodeURIComponent(session?.password || cfg.adminPassword || cfg.premiumKey);
+    const queryUser = encodeURIComponent(session?.userId || "");
+    const res = await fetch(`${url}?action=pull&mode=${cfg.mode}&userId=${queryUser}&key=${queryKey}`);
     const data = await res.json();
     logDiag("✅ PULL RESULT:\n" + JSON.stringify({
       status: data.status,
