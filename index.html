@@ -532,34 +532,70 @@
       white-space: pre-wrap; word-break: break-word;
     }
 
+  
+    .notif-badge {
+      background: var(--danger); color: #fff; font-size: 10px; font-weight: 800;
+      padding: 1px 5px; border-radius: 10px; margin-left: 2px;
+    }
+    .mode-banner {
+      background: #fef3c7; color: #92400e; border: 1px solid #fcd34d;
+      padding: 10px 16px; border-radius: 8px; margin-bottom: 16px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      font-size: 13px;
+    }
+    [data-theme="dark"] .mode-banner {
+      background: #422006; color: #fde68a; border-color: #92400e;
+    }
+    .qr-display-box {
+      background: #fff; border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; text-align: center; margin: 12px 0;
+    }
+    .qr-display-box img { max-width: 210px; max-height: 210px; border-radius: 6px; display: block; margin: 0 auto 8px; }
+    .pay-link-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      background: #16a34a; color: #fff !important; text-decoration: none; font-weight: 700;
+      padding: 9px 16px; border-radius: 8px; font-size: 13px; margin-top: 6px;
+    }
+    .pay-link-btn:hover { background: #15803d; }
+    .role-badge.basic { background: #fef3c7; color: #92400e; }
+    .role-badge.premium { background: #dcfce7; color: #15803d; }
+    body.role-basic .premium-only { display: none !important; }
+    body.role-basic .admin-only { display: none !important; }
+    body.role-premium .admin-only { display: none !important; }
+    .notif-item {
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+      margin-bottom: 8px; background: var(--bg); font-size: 12.5px;
+    }
+    .notif-item.resolved { opacity: 0.6; }
+
   </style>
 </head>
 <body>
 
 <!-- ====================================================================== -->
-<!-- USER ID + PASSWORD LOGIN & REGISTRATION SCREEN                         -->
+<!-- HOMESCREEN: CONTINUE WITHOUT LOGIN, SIGN IN, PREMIUM REQUEST, ISSUE    -->
 <!-- ====================================================================== -->
 <div id="loginOverlay">
-  <div class="login-card">
+  <div class="login-card" style="max-width:460px;">
     <h2 style="font-size:21px; font-weight:800; text-align:center;">USG Blocks Manual</h2>
     <p style="font-size:12.5px; color:var(--text-muted); text-align:center; margin-top:4px;">
-      Sign in with your User ID & Password
+      Clinical Regional Anaesthesia Reference
     </p>
 
-    <div class="login-role-tabs">
+    <div class="login-role-tabs" style="grid-template-columns:1fr 1fr;">
       <div class="role-tab active" id="tabLoginSignIn" onclick="selectAuthTab('signin')">
         🔐 Sign In
       </div>
       <div class="role-tab" id="tabLoginRegister" onclick="selectAuthTab('register')">
-        ✨ Create Account
+        ⭐ Get Premium
       </div>
     </div>
 
-    <!-- SIGN IN FORM (Works for both Admin and Users!) -->
+    <!-- SIGN IN (Admin or Approved Premium User) -->
     <div id="loginSignInFields">
       <div class="form-group">
         <label>User ID</label>
-        <input type="text" id="loginUserId" placeholder="e.g., dr.nk or user01" autocomplete="username" />
+        <input type="text" id="loginUserId" placeholder="e.g., dr.nk or your User ID" autocomplete="username" />
       </div>
       <div class="form-group">
         <label>Password</label>
@@ -568,13 +604,19 @@
       <button class="primary" style="width:100%; justify-content:center; padding:10px;" onclick="performUserLogin()">
         Sign In
       </button>
-      <button style="width:100%; justify-content:center; padding:8px; margin-top:8px; font-size:12px;" onclick="continueOfflineMode()">
-        Continue Offline (View Local Blocks Only)
+
+      <div style="border-top:1px solid var(--border); margin:14px 0 10px;"></div>
+      <button style="width:100%; justify-content:center; padding:9px; font-size:13px;" onclick="continueAsBasicUser()">
+        📖 Continue without Login (Basic User)
       </button>
+      <p style="font-size:11px; color:var(--text-muted); text-align:center; margin-top:5px;">
+        Access all written block data offline & upload your own personal images/videos.
+      </p>
     </div>
 
-    <!-- CREATE ACCOUNT FORM -->
+    <!-- PREMIUM REGISTRATION + PAYMENT -->
     <div id="loginRegisterFields" class="hidden">
+      <div id="regPaymentBox" style="margin-bottom:10px;"></div>
       <div class="form-group">
         <label>Full Name (without "Dr.") *</label>
         <input type="text" id="regName" placeholder="e.g., Aravind" />
@@ -591,15 +633,25 @@
         <label>Choose Password *</label>
         <input type="password" id="regPassword" placeholder="Minimum 6 characters" />
       </div>
+      <div class="form-group">
+        <label>Payment Transaction ID (UTR / Ref No.) *</label>
+        <input type="text" id="regTxnId" placeholder="Enter GPay / UPI Transaction ID" />
+      </div>
       <button class="primary" style="width:100%; justify-content:center; padding:10px;" onclick="performUserRegister()">
-        Create Account
+        Send Premium Request to Admin
       </button>
-      <p style="font-size:11px; color:var(--text-muted); text-align:center; margin-top:8px;">
-        New accounts are saved as <strong>pending</strong> until approved by Admin.
+      <p style="font-size:11px; color:var(--text-muted); text-align:center; margin-top:6px;">
+        Admin will verify your Transaction ID and activate your Premium login.
       </p>
     </div>
 
     <div id="loginStatusMsg" style="font-size:12px; margin-top:10px; text-align:center; color:var(--danger);"></div>
+
+    <div style="text-align:center; margin-top:12px;">
+      <button class="sm" style="background:none; border:none; color:var(--tab-active); text-decoration:underline;" onclick="openIssueModal()">
+        🔔 Having login issues? Notify Admin
+      </button>
+    </div>
   </div>
 </div>
 
@@ -608,11 +660,16 @@
     <h1 id="appHeaderTitle">USG Blocks Manual</h1>
   </div>
   <div class="header-actions">
-    <span id="activeRoleBadge" class="role-badge user">USER</span>
+    <span id="activeRoleBadge" class="role-badge basic">BASIC</span>
+    <button class="admin-only" onclick="openNotifModal()" title="Login Issue Notifications">
+      🔔 <span id="notifCountBadge" class="notif-badge hidden">0</span>
+    </button>
+    <button class="admin-only" onclick="openPaymentSettingsModal()" title="Edit Payment QR & Link">💳 Pay Setup</button>
     <button class="admin-only" onclick="openUsersModal()" title="Manage Users">👥 Users</button>
-    <button onclick="openLoginModal()" title="Sign Out / Switch Account">⇄ Logout</button>
+    <button class="admin-only" onclick="openCloudModal()" title="Central Cloud Sync & Diagnostics">☁️ Sync</button>
+    <button class="premium-only" onclick="pullFromCloud()" title="Pull Central Repository">⬇️ Sync Repo</button>
+    <button onclick="openLoginModal()" title="Sign In / Switch Account">⇄ Account</button>
     <button onclick="openSettingsModal()">⚙️ Settings</button>
-    <button onclick="openCloudModal()">☁️ Sync</button>
     <button onclick="toggleTheme()" id="themeBtn" title="Toggle Theme">🌙</button>
   </div>
 </header>
@@ -621,6 +678,10 @@
 <!-- HOME VIEW: SORTED BY CLINICAL FREQUENCY + CUSTOM COVER PREVIEW UPLOAD  -->
 <!-- ====================================================================== -->
 <div id="listView" class="home-container">
+  <div id="basicUserBanner" class="mode-banner hidden">
+    <span><strong>Basic Mode:</strong> Viewing written clinical data + your own local uploads. Upgrade to <strong>Premium</strong> to sync all curated USG images & videos from the central repository.</span>
+    <button class="primary sm" onclick="openUpgradeToPremium()">⭐ Upgrade to Premium</button>
+  </div>
   <div class="home-toolbar">
     <input type="text" id="searchInput" placeholder="Search nerve block, target, dermatome, or indication..." oninput="renderGroupedHome()" />
     <button class="primary admin-only" onclick="openBlockEditor()">+ Add Custom Block</button>
@@ -635,8 +696,8 @@
   <div class="detail-subnav">
     <button onclick="showListView()">← All Blocks</button>
     <div style="display:flex; gap:6px; flex-wrap:wrap;">
-      <button class="admin-only" onclick="triggerCoverPreviewUpload(currentBlockId)">🖼️ Edit Preview Image</button>
-      <button class="admin-only" onclick="scrollToUploadManager()">📤 Upload Media</button>
+      <button onclick="triggerCoverPreviewUpload(currentBlockId)">🖼️ Edit Preview Image</button>
+      <button onclick="scrollToUploadManager()">📤 Upload My Media</button>
       <button class="admin-only" onclick="editCurrentBlock()">✏️ Edit Text</button>
       <button class="primary admin-only" onclick="pushSingleBlockToCloud()">☁️ Push</button>
       <button class="danger admin-only" onclick="deleteCurrentBlock()">🗑️</button>
@@ -718,14 +779,14 @@
 
   <!-- UNIFIED MULTI-IMAGE & VIDEO UPLOAD MANAGER -->
   <div style="max-width:1120px; margin:0 auto; padding:0 16px;">
-    <div class="upload-manager-box admin-only" id="uploadManagerSection">
+    <div class="upload-manager-box" id="uploadManagerSection">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
         <div>
           <h3 style="font-size:16px;">Block Media Library (Offline Phone Storage + Google Drive Sync)</h3>
           <p style="font-size:12px; color:var(--text-muted);">Upload cover preview thumbnail, unlimited clinical images per category, or multiple USG video clips & Drive links.</p>
         </div>
         <label style="font-size:12px; font-weight:600; display:flex; align-items:center; gap:6px; cursor:pointer;">
-          <input type="checkbox" id="autoSyncDriveToggle" style="width:auto;" checked />
+          <input type="checkbox" id="autoSyncDriveToggle" class="admin-only" style="width:auto;" checked />
           Auto-sync uploads to Google Drive
         </label>
       </div>
@@ -954,56 +1015,37 @@
   </div>
 </div>
 
-<!-- MODAL: CLOUD SYNC -->
+<!-- MODAL: CLOUD SYNC (ADMIN ONLY) -->
 <div class="modal-backdrop" id="cloudModal">
   <div class="modal">
     <div class="modal-header">
-      <h3>Google Drive & Apps Script Sync</h3>
+      <h3>☁️ Central Repository Sync & Diagnostics (Admin)</h3>
       <button class="sm" onclick="closeModal('cloudModal')">✕</button>
     </div>
     <div class="form-group">
-      <label>Active Repository Mode</label>
-      <select id="cloudMode" onchange="toggleCloudModeUI()">
-        <option value="central">Developer Central Repository (Premium / Admin)</option>
-        <option value="personal">Personal Custom Google Apps Script</option>
-      </select>
-    </div>
-    <div id="centralRepoBox">
-      <div class="form-group">
-        <label>Premium License Key (Required to Pull Central Data)</label>
-        <input type="password" id="premiumKeyInput" placeholder="Enter Premium Access Key" />
-      </div>
-      <div class="form-group">
-        <label>Admin Master Password (Required ONLY to Push/Edit Central Data)</label>
-        <input type="password" id="adminPassInput" placeholder="Admin Password" />
-      </div>
-    </div>
-    <div id="personalRepoBox" class="hidden">
-      <div class="form-group">
-        <label>Your Google Apps Script Web App URL</label>
-        <input type="url" id="personalGasUrl" placeholder="https://script.google.com/macros/s/.../exec" />
-      </div>
+      <label>Central Google Apps Script Web App URL</label>
+      <input type="url" id="centralGasUrlOverride" placeholder="Uses URL in index.html by default" />
+      <small style="color:var(--text-muted); display:block; margin-top:4px;">Leave blank to use the built-in <code>DEVELOPER_CENTRAL_GAS_URL</code>.</small>
     </div>
     <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;">
-      <button onclick="saveCloudSettings()">💾 Save Settings</button>
-      <button class="primary" onclick="pullFromCloud()">⬇️ Pull & Sync</button>
-      <button class="accent admin-only" onclick="pushAllToCloud()">⬆️ Push All to Cloud</button>
-      <button class="sm admin-only" onclick="resetToDefaultDatabase()" style="margin-left:auto;">↻ Restore Defaults</button>
+      <button onclick="saveCloudSettings()">💾 Save URL</button>
+      <button class="primary" onclick="pullFromCloud()">⬇️ Pull & Merge Central</button>
+      <button class="primary" onclick="pushAllToCloud()">⬆️ Push All Blocks to Cloud</button>
+      <button class="sm" onclick="resetToDefaultDatabase()" style="margin-left:auto;">↻ Restore Defaults</button>
     </div>
 
     <div class="diag-box">
-      <strong style="font-size:12.5px;">🔧 Built-in Connection & Upload Tester</strong>
-      <p style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">Verify directly inside the app whether Google Apps Script is reachable and writing to Drive/Sheet.</p>
+      <strong style="font-size:12.5px;">🔧 Admin Connection & Upload Tester</strong>
+      <p style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">Verify Google Apps Script reachability and Drive/Sheet permissions.</p>
       <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
         <button class="sm" onclick="testGasPing()">1. Test Ping</button>
-        <button class="sm admin-only" onclick="testGasUpload()">2. Test Upload to Drive</button>
+        <button class="sm" onclick="testGasUpload()">2. Test Upload to Drive</button>
         <button class="sm" onclick="testGasPull()">3. Test Pull from Sheet</button>
       </div>
       <div id="diagLog" class="diag-log">Ready. Click a test button above to check live status...</div>
     </div>
   </div>
 </div>
-
 
 <!-- MODAL: ADMIN USER MANAGEMENT -->
 <div class="modal-backdrop" id="usersModal">
@@ -1033,10 +1075,10 @@
         <thead>
           <tr style="background:var(--surface-alt); text-align:left;">
             <th style="padding:8px; border-bottom:1px solid var(--border);">User ID / Name</th>
-            <th style="padding:8px; border-bottom:1px solid var(--border);">Role</th>
+            <th style="padding:8px; border-bottom:1px solid var(--border);">Txn ID (UTR)</th>
             <th style="padding:8px; border-bottom:1px solid var(--border);">Status</th>
             <th style="padding:8px; border-bottom:1px solid var(--border);">Expiry</th>
-            <th style="padding:8px; border-bottom:1px solid var(--border);">Device</th>
+            <th style="padding:8px; border-bottom:1px solid var(--border);">Devices</th>
             <th style="padding:8px; border-bottom:1px solid var(--border);">Actions</th>
           </tr>
         </thead>
@@ -1045,6 +1087,87 @@
         </tbody>
       </table>
     </div>
+  </div>
+</div>
+
+
+<!-- MODAL: REPORT LOGIN ISSUE (PUBLIC) -->
+<div class="modal-backdrop" id="issueModal">
+  <div class="modal" style="max-width:460px;">
+    <div class="modal-header">
+      <h3>🔔 Report Login / Access Issue</h3>
+      <button class="sm" onclick="closeModal('issueModal')">✕</button>
+    </div>
+    <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;">
+      Notify Admin if you forgot your password, hit the 2-device limit, or need payment verification help.
+    </p>
+    <div class="form-group">
+      <label>Your User ID (if created)</label>
+      <input type="text" id="issueUserId" placeholder="e.g., dr.aravind" />
+    </div>
+    <div class="form-group">
+      <label>Email or WhatsApp / Phone Number *</label>
+      <input type="text" id="issueContact" placeholder="So Admin can reach you" />
+    </div>
+    <div class="form-group">
+      <label>Describe the Issue *</label>
+      <textarea id="issueMessage" placeholder="e.g., Changed my phone, please reset my active devices..."></textarea>
+    </div>
+    <div id="issueStatusMsg" style="font-size:12px; margin-bottom:10px;"></div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button onclick="closeModal('issueModal')">Cancel</button>
+      <button class="primary" onclick="submitLoginIssue()">Send to Admin</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADMIN PAYMENT SETTINGS (GPAY QR + UPI LINK + AMOUNT) -->
+<div class="modal-backdrop" id="paymentSettingsModal">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-header">
+      <h3>💳 Payment Settings (Central Repository)</h3>
+      <button class="sm" onclick="closeModal('paymentSettingsModal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Premium Price / Amount</label>
+      <input type="text" id="payAmountInput" placeholder="e.g., ₹499" />
+    </div>
+    <div class="form-group">
+      <label>UPI ID (GPay / PhonePe / Paytm)</label>
+      <input type="text" id="payUpiInput" placeholder="e.g., name@okaxis" />
+    </div>
+    <div class="form-group">
+      <label>Clickable Payment Link (upi://pay?... or https://...)</label>
+      <input type="url" id="payLinkInput" placeholder="e.g., upi://pay?pa=name@okaxis&pn=USGManual&am=499&cu=INR" />
+    </div>
+    <div class="form-group">
+      <label>Instructions shown to users</label>
+      <textarea id="payInstructionsInput" placeholder="Scan the GPay QR or tap the payment link..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Upload GPay / UPI QR Code Image</label>
+      <input type="file" id="payQrFileInput" accept="image/*" />
+      <div id="adminQrPreview" style="margin-top:8px;"></div>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+      <button onclick="closeModal('paymentSettingsModal')">Cancel</button>
+      <button class="primary" onclick="saveAdminPaymentSettings()">Save Payment Settings</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADMIN NOTIFICATIONS (LOGIN ISSUES) -->
+<div class="modal-backdrop" id="notifModal">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-header">
+      <h3>🔔 Login Issue Notifications</h3>
+      <button class="sm" onclick="closeModal('notifModal')">✕</button>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <span id="notifModalStatus" style="font-size:12px; color:var(--text-muted);"></span>
+      <button class="sm" onclick="loadAdminNotifications()">↻ Refresh</button>
+    </div>
+    <div id="notifListContainer"></div>
   </div>
 </div>
 
@@ -1059,7 +1182,7 @@
 // ============================================================================
 // 1. CONFIGURATION & CLINICAL FREQUENCY SORT ORDER
 // ============================================================================
-const DEVELOPER_CENTRAL_GAS_URL = "https://script.google.com/macros/s/AKfycbxXuq4D_plZYmn2GIvKxIjTGtlPcR8-KPKw3GzOhSiEF1UvMqqAwBorULjq9iwb1QWn/exec";
+const DEVELOPER_CENTRAL_GAS_URL = "https://script.google.com/macros/s/AKfycbzb8VSpae7C0f_jo2xIXrqgg8GiQ_tft6cs41reiMH2AQuuqjEa6tCfhGwwwadJpw4/exec";
 
 const REGION_GROUPS = [
   { key: "Upper Extremity", title: "Upper Extremity Blocks" },
@@ -3998,8 +4121,12 @@ async function fetchAndCacheDriveImage(blobKey, driveUrl) {
   if (!gasUrl || gasUrl.includes("YOUR_DEPLOYED_SCRIPT_ID")) return "";
 
   try {
-    const queryKey = encodeURIComponent(cfg.adminPassword || cfg.premiumKey);
-    const fullUrl = `${gasUrl}?action=get_media&fileId=${fileId}&mode=${cfg.mode}&key=${queryKey}`;
+    const session = getAuthSession();
+    const role = localStorage.getItem("usg_manual_role") || "basic";
+    if (role === "basic") return "";
+    const queryUser = encodeURIComponent(session?.userId || "");
+    const queryKey = encodeURIComponent(session?.password || "");
+    const fullUrl = `${gasUrl}?action=get_media&fileId=${fileId}&userId=${queryUser}&key=${queryKey}`;
     const res = await fetch(fullUrl);
     const data = await res.json();
     if (data.status === "ok" && data.base64Data) {
@@ -4120,7 +4247,7 @@ async function handleCoverFileSelected(event) {
   await dbSaveBlob(coverBlobKey, file);
   blk.cover_image_url = "";
 
-  const autoSync = document.getElementById("autoSyncDriveToggle")?.checked;
+  const autoSync = (localStorage.getItem("usg_manual_role") === "admin") && document.getElementById("autoSyncDriveToggle")?.checked;
   if (autoSync && navigator.onLine) {
     showToast("⏳ Uploading preview image to Google Drive...", 5000);
     try {
@@ -4547,7 +4674,7 @@ async function handleSlotFilesSelected(event) {
   blk.visual_assets = blk.visual_assets || {};
   blk.visual_assets[pendingCategoryKey] = blk.visual_assets[pendingCategoryKey] || [];
 
-  const autoSync = document.getElementById("autoSyncDriveToggle")?.checked;
+  const autoSync = (localStorage.getItem("usg_manual_role") === "admin") && document.getElementById("autoSyncDriveToggle")?.checked;
   let uploadedCloudCount = 0;
 
   showToast(`⏳ Saving ${files.length} image(s)...`, 5000);
@@ -4840,22 +4967,16 @@ function toggleCloudModeUI() {
 
 function loadCloudSettingsToUI() {
   const cfg = getCloudConfig();
-  document.getElementById("cloudMode").value = cfg.mode;
-  document.getElementById("premiumKeyInput").value = cfg.premiumKey;
-  document.getElementById("adminPassInput").value = cfg.adminPassword;
-  document.getElementById("personalGasUrl").value = cfg.personalUrl;
-  toggleCloudModeUI();
+  const inp = document.getElementById("centralGasUrlOverride");
+  if (inp) inp.value = cfg.centralUrlOverride || "";
 }
 
 function saveCloudSettings() {
-  const cfg = {
-    mode: document.getElementById("cloudMode").value,
-    premiumKey: document.getElementById("premiumKeyInput").value.trim(),
-    adminPassword: document.getElementById("adminPassInput").value.trim(),
-    personalUrl: document.getElementById("personalGasUrl").value.trim()
-  };
+  const cfg = getCloudConfig();
+  const inp = document.getElementById("centralGasUrlOverride");
+  if (inp) cfg.centralUrlOverride = inp.value.trim();
   localStorage.setItem("usg_manual_cloud_cfg", JSON.stringify(cfg));
-  showToast("✅ Cloud settings saved.");
+  showToast("✅ Cloud URL saved.");
 }
 
 function getCloudConfig() {
@@ -4870,21 +4991,25 @@ function getCloudConfig() {
 
 function getActiveGasUrl() {
   const cfg = getCloudConfig();
-  return cfg.mode === "central" ? DEVELOPER_CENTRAL_GAS_URL : cfg.personalUrl;
+  return (cfg.centralUrlOverride && cfg.centralUrlOverride.trim()) || DEVELOPER_CENTRAL_GAS_URL;
 }
 
 async function pullFromCloud() {
-  saveCloudSettings();
-  const cfg = getCloudConfig();
+  const session = getAuthSession();
+  const role = localStorage.getItem("usg_manual_role") || "basic";
+  if (role === "basic") {
+    return showToast("⚠️ Upgrade to Premium to sync from the central repository.");
+  }
   const url = getActiveGasUrl();
   if (!url || url.includes("YOUR_DEPLOYED_SCRIPT_ID")) {
     return showToast("⚠️ Configure a valid Apps Script Web App URL first.");
   }
 
-  showToast("⏳ Pulling blocks from Google Drive...", 6000);
+  showToast("⏳ Pulling & merging central blocks...", 6000);
   try {
-    const queryKey = encodeURIComponent(cfg.adminPassword || cfg.premiumKey);
-    const fullUrl = `${url}?action=pull&mode=${cfg.mode}&key=${queryKey}`;
+    const queryUser = encodeURIComponent(session?.userId || "");
+    const queryKey = encodeURIComponent(session?.password || "");
+    const fullUrl = `${url}?action=pull&userId=${queryUser}&key=${queryKey}`;
     const res = await fetch(fullUrl);
     const data = await res.json();
 
@@ -4892,26 +5017,52 @@ async function pullFromCloud() {
       return showToast("❌ " + (data.message || "Sync failed."));
     }
 
+    // MERGE strategy: keep user's custom local blocks & local-only uploads; merge central media
+    let mergedCount = 0;
     for (const remoteBlk of data.blocks) {
-      await dbSaveBlock(remoteBlk);
+      const localBlk = allBlocks.find(b => b.id === remoteBlk.id);
+      if (!localBlk) {
+        await dbSaveBlock(remoteBlk);
+      } else {
+        const merged = { ...localBlk, ...remoteBlk };
+        merged.cover_image_url = remoteBlk.cover_image_url || localBlk.cover_image_url || "";
+        const mergedAssets = {};
+        const allCatKeys = new Set([
+          ...Object.keys(localBlk.visual_assets || {}),
+          ...Object.keys(remoteBlk.visual_assets || {})
+        ]);
+        for (const k of allCatKeys) {
+          const map = new Map();
+          for (const item of ((localBlk.visual_assets || {})[k] || [])) map.set(item.id, item);
+          for (const item of ((remoteBlk.visual_assets || {})[k] || [])) map.set(item.id, item);
+          mergedAssets[k] = Array.from(map.values());
+        }
+        merged.visual_assets = mergedAssets;
+        const vidMap = new Map();
+        for (const v of (localBlk.videos || [])) vidMap.set(v.id, v);
+        for (const v of (remoteBlk.videos || [])) vidMap.set(v.id, v);
+        merged.videos = Array.from(vidMap.values());
+        await dbSaveBlock(merged);
+      }
+      mergedCount++;
     }
     allBlocks = await dbGetAllBlocks();
     await renderGroupedHome();
     closeModal("cloudModal");
-    showToast(`✅ Synced ${data.blocks.length} blocks to phone!`);
+    showToast(`✅ Merged ${mergedCount} central blocks! Your local custom blocks are kept.`);
   } catch (err) {
     showToast("❌ Network error pulling from Apps Script.");
   }
 }
 
 async function callAppsScriptPOST(payloadObj) {
-  const cfg = getCloudConfig();
+  const session = getAuthSession();
   const url = getActiveGasUrl();
   if (!url || url.includes("YOUR_DEPLOYED_SCRIPT_ID")) {
     throw new Error("Missing Apps Script URL");
   }
-  payloadObj.mode = cfg.mode;
-  payloadObj.adminPassword = cfg.adminPassword;
+  if (!payloadObj.adminUserId) payloadObj.adminUserId = session?.userId || "";
+  if (!payloadObj.adminPassword) payloadObj.adminPassword = session?.password || "";
 
   const res = await fetch(url, {
     method: "POST",
@@ -4982,7 +5133,7 @@ function escapeHtml(str) {
 }
 
 // ============================================================================
-// 10. USER ID + PASSWORD AUTH, 1-DEVICE LOCK & ADMIN USER MANAGER
+// 10. AUTH (BASIC / PREMIUM / ADMIN), PAYMENT QR, NOTIFICATIONS & USER MANAGER
 // ============================================================================
 function getDeviceId() {
   let id = localStorage.getItem("usg_manual_device_id");
@@ -4994,11 +5145,7 @@ function getDeviceId() {
 }
 
 function getAuthSession() {
-  try {
-    return JSON.parse(localStorage.getItem("usg_manual_auth")) || null;
-  } catch {
-    return null;
-  }
+  try { return JSON.parse(localStorage.getItem("usg_manual_auth")) || null; } catch { return null; }
 }
 
 function saveAuthSession(session) {
@@ -5011,20 +5158,28 @@ function selectAuthTab(tab) {
   document.getElementById("loginSignInFields").classList.toggle("hidden", tab !== "signin");
   document.getElementById("loginRegisterFields").classList.toggle("hidden", tab !== "register");
   document.getElementById("loginStatusMsg").textContent = "";
+  if (tab === "register") loadPaymentInfoForUser();
 }
 
 function applyActiveRole(role) {
   localStorage.setItem("usg_manual_role", role);
+  document.body.classList.remove("role-basic", "role-premium", "role-admin", "role-user");
+  document.body.classList.add("role-" + role);
+
   const badge = document.getElementById("activeRoleBadge");
   if (role === "admin") {
-    document.body.classList.remove("role-user");
     badge.textContent = "ADMIN";
     badge.className = "role-badge admin";
+  } else if (role === "premium") {
+    badge.textContent = "PREMIUM";
+    badge.className = "role-badge premium";
   } else {
-    document.body.classList.add("role-user");
-    badge.textContent = "USER";
-    badge.className = "role-badge user";
+    badge.textContent = "BASIC";
+    badge.className = "role-badge basic";
   }
+
+  const banner = document.getElementById("basicUserBanner");
+  if (banner) banner.classList.toggle("hidden", role !== "basic");
 }
 
 function openLoginModal() {
@@ -5032,10 +5187,16 @@ function openLoginModal() {
   document.getElementById("loginStatusMsg").textContent = "";
 }
 
-function continueOfflineMode() {
-  applyActiveRole("user");
+function openUpgradeToPremium() {
+  selectAuthTab("register");
+  openLoginModal();
+}
+
+function continueAsBasicUser() {
+  localStorage.removeItem("usg_manual_auth");
+  applyActiveRole("basic");
   document.getElementById("loginOverlay").classList.add("hidden");
-  showToast("Viewing local offline blocks.");
+  showToast("📖 Entered Basic Mode (written data + your own local uploads).");
 }
 
 async function performUserLogin() {
@@ -5056,7 +5217,7 @@ async function performUserLogin() {
   }
 
   msgEl.style.color = "var(--text-muted)";
-  msgEl.textContent = "Verifying credentials with Google Apps Script...";
+  msgEl.textContent = "Verifying credentials...";
 
   try {
     const res = await fetch(url, {
@@ -5077,34 +5238,30 @@ async function performUserLogin() {
       return;
     }
 
-    // Save session & auto-personalize header title
+    const mappedRole = (data.role === "admin") ? "admin" : "premium";
     saveAuthSession({
       userId: data.userId,
       password: password,
       name: data.name || "",
-      role: data.role || "user",
+      role: mappedRole,
       expiryDate: data.expiryDate || ""
     });
-
-    const cfg = getCloudConfig();
-    if (data.role === "admin") {
-      cfg.adminPassword = password;
-    } else {
-      cfg.adminPassword = "";
-    }
-    localStorage.setItem("usg_manual_cloud_cfg", JSON.stringify(cfg));
 
     if (data.name) {
       localStorage.setItem("usg_manual_doctor_name", data.name);
       applyHeaderTitle();
     }
 
-    applyActiveRole(data.role || "user");
+    applyActiveRole(mappedRole);
     document.getElementById("loginOverlay").classList.add("hidden");
-    showToast(`✅ Welcome, Dr. ${data.name || data.userId} (${data.role.toUpperCase()})`);
+    showToast(`✅ Welcome, Dr. ${data.name || data.userId} (${mappedRole.toUpperCase()})`);
+
+    if (mappedRole === "admin") {
+      refreshNotifBadgeCount();
+    }
   } catch (e) {
     msgEl.style.color = "var(--danger)";
-    msgEl.textContent = "Network error reaching Apps Script. Check your URL & internet.";
+    msgEl.textContent = "Network error reaching Apps Script. Check your internet connection.";
   }
 }
 
@@ -5113,11 +5270,12 @@ async function performUserRegister() {
   const email = document.getElementById("regEmail").value.trim();
   const userId = document.getElementById("regUserId").value.trim().toLowerCase().replace(/\s+/g, "");
   const password = document.getElementById("regPassword").value.trim();
+  const transactionId = document.getElementById("regTxnId").value.trim();
   const msgEl = document.getElementById("loginStatusMsg");
   msgEl.style.color = "var(--danger)";
 
-  if (!name || !email || !userId || !password) {
-    msgEl.textContent = "Please fill in all fields.";
+  if (!name || !email || !userId || !password || !transactionId) {
+    msgEl.textContent = "Please fill in all fields including Payment Transaction ID.";
     return;
   }
   if (password.length < 6) {
@@ -5132,7 +5290,7 @@ async function performUserRegister() {
   }
 
   msgEl.style.color = "var(--text-muted)";
-  msgEl.textContent = "Creating account...";
+  msgEl.textContent = "Submitting Premium request...";
 
   try {
     const res = await fetch(url, {
@@ -5140,10 +5298,7 @@ async function performUserRegister() {
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({
         action: "create_account",
-        name: name,
-        email: email,
-        userId: userId,
-        password: password,
+        name, email, userId, password, transactionId,
         deviceId: getDeviceId()
       })
     });
@@ -5151,7 +5306,7 @@ async function performUserRegister() {
 
     if (data.status === "ok") {
       msgEl.style.color = "var(--success)";
-      msgEl.textContent = data.message || "Account created! Awaiting Admin approval.";
+      msgEl.textContent = data.message || "Request sent! Awaiting Admin approval.";
     } else {
       msgEl.style.color = "var(--danger)";
       msgEl.textContent = data.message || "Registration failed.";
@@ -5163,28 +5318,242 @@ async function performUserRegister() {
 }
 
 // ============================================================================
-// ADMIN: MANAGE USERS MODAL
+// PAYMENT INFO (PUBLIC DISPLAY + ADMIN EDITOR)
+// ============================================================================
+async function loadPaymentInfoForUser() {
+  const box = document.getElementById("regPaymentBox");
+  if (!box) return;
+  const url = getActiveGasUrl();
+  if (!url || url.includes("YOUR_DEPLOYED_SCRIPT_ID")) {
+    box.innerHTML = "";
+    return;
+  }
+  box.innerHTML = `<div style="font-size:12px; color:var(--text-muted); text-align:center;">Loading payment details...</div>`;
+  try {
+    const res = await fetch(`${url}?action=get_payment_info`);
+    const data = await res.json();
+    if (data.status !== "ok" || !data.paymentInfo) {
+      box.innerHTML = "";
+      return;
+    }
+    const p = data.paymentInfo;
+    let qrHtml = "";
+    if (p.qrBase64) {
+      qrHtml = `<img src="data:${p.qrMimeType || 'image/png'};base64,${p.qrBase64}" alt="GPay QR Code" />`;
+    }
+    const linkHtml = p.paymentLink
+      ? `<a href="${escapeHtml(p.paymentLink)}" target="_blank" class="pay-link-btn">💳 Pay ${escapeHtml(p.amount || '')} Now</a>`
+      : "";
+    box.innerHTML = `
+      <div class="qr-display-box">
+        <strong style="font-size:13.5px; color:#0f172a;">Premium Access: ${escapeHtml(p.amount || "")}</strong>
+        <p style="font-size:11.5px; color:#475569; margin:4px 0 8px;">${escapeHtml(p.instructions || "")}</p>
+        ${qrHtml}
+        ${p.upiId ? `<div style="font-size:12px; font-weight:700; color:#0f172a; margin-bottom:4px;">UPI ID: ${escapeHtml(p.upiId)}</div>` : ""}
+        ${linkHtml}
+      </div>
+    `;
+  } catch (e) {
+    box.innerHTML = "";
+  }
+}
+
+async function openPaymentSettingsModal() {
+  openModal("paymentSettingsModal");
+  const url = getActiveGasUrl();
+  if (!url || url.includes("YOUR_DEPLOYED_SCRIPT_ID")) return;
+  try {
+    const res = await fetch(`${url}?action=get_payment_info`);
+    const data = await res.json();
+    if (data.status === "ok" && data.paymentInfo) {
+      const p = data.paymentInfo;
+      document.getElementById("payAmountInput").value = p.amount || "";
+      document.getElementById("payUpiInput").value = p.upiId || "";
+      document.getElementById("payLinkInput").value = p.paymentLink || "";
+      document.getElementById("payInstructionsInput").value = p.instructions || "";
+      const prev = document.getElementById("adminQrPreview");
+      if (p.qrBase64) {
+        prev.innerHTML = `<img src="data:${p.qrMimeType || 'image/png'};base64,${p.qrBase64}" style="max-width:140px; border-radius:6px; border:1px solid var(--border);" />`;
+      } else {
+        prev.innerHTML = "";
+      }
+    }
+  } catch (e) {}
+}
+
+async function saveAdminPaymentSettings() {
+  const qrFile = document.getElementById("payQrFileInput").files?.[0];
+  const info = {
+    amount: document.getElementById("payAmountInput").value.trim(),
+    upiId: document.getElementById("payUpiInput").value.trim(),
+    paymentLink: document.getElementById("payLinkInput").value.trim(),
+    instructions: document.getElementById("payInstructionsInput").value.trim()
+  };
+
+  showToast("⏳ Saving payment settings...", 6000);
+  try {
+    if (qrFile) {
+      const base64Data = await fileToBase64(qrFile);
+      const upRes = await callAppsScriptPOST({
+        action: "upload_media",
+        fileName: "payment_qr_" + qrFile.name,
+        mimeType: qrFile.type,
+        base64Data: base64Data
+      });
+      if (upRes.status === "ok") {
+        info.qrFileId = upRes.fileId;
+        info.qrDriveUrl = upRes.directUrl;
+      }
+    }
+    const res = await callAppsScriptPOST({ action: "save_payment_info", paymentInfo: info });
+    if (res.status === "ok") {
+      showToast("✅ Payment settings updated for all users!");
+      closeModal("paymentSettingsModal");
+    } else {
+      showToast("❌ " + res.message);
+    }
+  } catch (e) {
+    showToast("❌ Failed to save payment settings.");
+  }
+}
+
+// ============================================================================
+// LOGIN ISSUE REPORTING (PUBLIC) & ADMIN NOTIFICATIONS
+// ============================================================================
+function openIssueModal() {
+  document.getElementById("issueStatusMsg").textContent = "";
+  document.getElementById("issueUserId").value = document.getElementById("loginUserId")?.value.trim() || "";
+  openModal("issueModal");
+}
+
+async function submitLoginIssue() {
+  const userId = document.getElementById("issueUserId").value.trim() || "Unknown";
+  const contact = document.getElementById("issueContact").value.trim();
+  const message = document.getElementById("issueMessage").value.trim();
+  const statusEl = document.getElementById("issueStatusMsg");
+
+  if (!contact || !message) {
+    statusEl.style.color = "var(--danger)";
+    statusEl.textContent = "Please enter your contact info and describe the issue.";
+    return;
+  }
+
+  const url = getActiveGasUrl();
+  if (!url || url.includes("YOUR_DEPLOYED_SCRIPT_ID")) {
+    statusEl.style.color = "var(--danger)";
+    statusEl.textContent = "Apps Script URL not configured yet.";
+    return;
+  }
+
+  statusEl.style.color = "var(--text-muted)";
+  statusEl.textContent = "Sending notification to Admin...";
+
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "report_issue", userId, contact, message })
+    });
+    const data = await res.json();
+    if (data.status === "ok") {
+      statusEl.style.color = "var(--success)";
+      statusEl.textContent = data.message;
+      document.getElementById("issueMessage").value = "";
+    } else {
+      statusEl.style.color = "var(--danger)";
+      statusEl.textContent = data.message || "Could not send notification.";
+    }
+  } catch (e) {
+    statusEl.style.color = "var(--danger)";
+    statusEl.textContent = "Network error sending issue report.";
+  }
+}
+
+async function refreshNotifBadgeCount() {
+  if (localStorage.getItem("usg_manual_role") !== "admin") return;
+  try {
+    const res = await callAppsScriptPOST({ action: "list_notifications" });
+    if (res.status === "ok") {
+      const openCount = (res.notifications || []).filter(n => n.status === "open").length;
+      const badge = document.getElementById("notifCountBadge");
+      if (badge) {
+        badge.textContent = openCount;
+        badge.classList.toggle("hidden", openCount === 0);
+      }
+    }
+  } catch (e) {}
+}
+
+function openNotifModal() {
+  openModal("notifModal");
+  loadAdminNotifications();
+}
+
+async function loadAdminNotifications() {
+  const statusEl = document.getElementById("notifModalStatus");
+  const container = document.getElementById("notifListContainer");
+  statusEl.textContent = "⏳ Loading notifications...";
+  try {
+    const res = await callAppsScriptPOST({ action: "list_notifications" });
+    if (res.status !== "ok") {
+      statusEl.textContent = "❌ " + res.message;
+      return;
+    }
+    const list = res.notifications || [];
+    const openCount = list.filter(n => n.status === "open").length;
+    statusEl.textContent = `${openCount} open issue(s) out of ${list.length} total.`;
+    const badge = document.getElementById("notifCountBadge");
+    if (badge) {
+      badge.textContent = openCount;
+      badge.classList.toggle("hidden", openCount === 0);
+    }
+
+    if (list.length === 0) {
+      container.innerHTML = `<p style="font-size:12.5px; color:var(--text-muted);">No login issues reported.</p>`;
+      return;
+    }
+
+    container.innerHTML = list.map(n => `
+      <div class="notif-item ${n.status === 'resolved' ? 'resolved' : ''}">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <strong>👤 ${escapeHtml(n.user_id)} • <span style="font-weight:500;">${escapeHtml(n.contact)}</span></strong>
+          <span style="font-size:11px; color:var(--text-muted);">${escapeHtml(String(n.created_at || '').slice(0,10))}</span>
+        </div>
+        <p style="margin:6px 0;">${escapeHtml(n.message)}</p>
+        <div style="display:flex; justify-content:flex-end;">
+          ${n.status === 'open'
+            ? `<button class="sm primary" onclick="resolveNotification('${n.id}')">✓ Mark Resolved</button>`
+            : `<span style="font-size:11px; font-weight:700; color:var(--success);">Resolved</span>`}
+        </div>
+      </div>
+    `).join("");
+  } catch (e) {
+    statusEl.textContent = "❌ Failed to load notifications.";
+  }
+}
+
+async function resolveNotification(notifId) {
+  const res = await callAppsScriptPOST({ action: "resolve_notification", notifId });
+  if (res.status === "ok") {
+    showToast("Marked resolved.");
+    loadAdminNotifications();
+  }
+}
+
+// ============================================================================
+// ADMIN: MANAGE USERS MODAL (Allow Premium + 2-Device Reset + Reset Pass)
 // ============================================================================
 function openUsersModal() {
   openModal("usersModal");
   loadUsersList();
 }
 
-async function adminUsersPost(payload) {
-  const session = getAuthSession();
-  const cfg = getCloudConfig();
-  payload.mode = "central";
-  payload.adminUserId = session?.userId || "";
-  payload.adminPassword = session?.password || cfg.adminPassword || "";
-  return await callAppsScriptPOST(payload);
-}
-
 async function loadUsersList() {
   const statusEl = document.getElementById("usersListStatus");
   const tbody = document.getElementById("usersTableBody");
-  statusEl.textContent = "⏳ Loading users from Google Sheet...";
+  statusEl.textContent = "⏳ Loading users...";
   try {
-    const res = await adminUsersPost({ action: "list_users" });
+    const res = await callAppsScriptPOST({ action: "list_users" });
     if (res.status !== "ok") {
       statusEl.textContent = "❌ " + (res.message || "Failed to load users.");
       return;
@@ -5198,15 +5567,15 @@ async function loadUsersList() {
       tr.style.borderBottom = "1px solid var(--border)";
       const statusColor = u.status === "active" ? "var(--success)" : (u.status === "pending" ? "var(--warning)" : "var(--danger)");
       tr.innerHTML = `
-        <td style="padding:8px;"><strong>${escapeHtml(u.user_id)}</strong><br/><span style="color:var(--text-muted);">${escapeHtml(u.name)}</span></td>
-        <td style="padding:8px; text-transform:uppercase;">${escapeHtml(u.role)}</td>
-        <td style="padding:8px; font-weight:700; color:${statusColor};">${escapeHtml(u.status)}</td>
+        <td style="padding:8px;"><strong>${escapeHtml(u.user_id)}</strong><br/><span style="color:var(--text-muted);">${escapeHtml(u.name)} • ${escapeHtml(u.email || '')}</span></td>
+        <td style="padding:8px; font-family:monospace; font-size:11px;">${escapeHtml(u.transaction_id || "-")}</td>
+        <td style="padding:8px; font-weight:700; color:${statusColor}; text-transform:uppercase;">${escapeHtml(u.status)}</td>
         <td style="padding:8px;">${escapeHtml(u.expiry_date || "-")}</td>
-        <td style="padding:8px; font-size:11px; color:var(--text-muted);">${u.device_id ? "Locked" : "Unlocked"}</td>
+        <td style="padding:8px; font-size:11px;">${u.device_count || 0}/2</td>
         <td style="padding:8px;">
           <div style="display:flex; flex-wrap:wrap; gap:4px;">
-            ${u.status !== "active" ? `<button class="sm primary" onclick="adminUpdateUser('${u.user_id}', 'active', false)">Approve</button>` : `<button class="sm danger" onclick="adminUpdateUser('${u.user_id}', 'blocked', false)">Block</button>`}
-            ${u.device_id ? `<button class="sm" onclick="adminUpdateUser('${u.user_id}', '${u.status}', true)">Unlock Device</button>` : ""}
+            ${u.status !== "active" ? `<button class="sm primary" onclick="adminUpdateUser('${u.user_id}', 'active', false)">Allow Premium</button>` : `<button class="sm danger" onclick="adminUpdateUser('${u.user_id}', 'blocked', false)">Block</button>`}
+            ${(u.device_count || 0) > 0 ? `<button class="sm" onclick="adminUpdateUser('${u.user_id}', '${u.status}', true)">Reset Devices</button>` : ""}
             <button class="sm" onclick="adminResetPassword('${u.user_id}')">Reset Pass</button>
           </div>
         </td>
@@ -5225,12 +5594,9 @@ async function adminCreateUser() {
   const expiryDate = document.getElementById("adminNewUserExpiry").value;
   if (!userId || !password) return showToast("⚠️ User ID and Password required.");
 
-  const res = await adminUsersPost({
-    action: "admin_create_user",
-    userId, password, name, expiryDate
-  });
+  const res = await callAppsScriptPOST({ action: "admin_create_user", userId, password, name, expiryDate });
   if (res.status === "ok") {
-    showToast("✅ User created!");
+    showToast("✅ Active Premium user created!");
     document.getElementById("adminNewUserId").value = "";
     document.getElementById("adminNewUserPass").value = "";
     document.getElementById("adminNewUserName").value = "";
@@ -5240,11 +5606,8 @@ async function adminCreateUser() {
   }
 }
 
-async function adminUpdateUser(userId, status, clearDevice) {
-  const res = await adminUsersPost({
-    action: "update_user",
-    userId, status, clearDevice
-  });
+async function adminUpdateUser(userId, status, clearDevices) {
+  const res = await callAppsScriptPOST({ action: "update_user", userId, status, clearDevices });
   if (res.status === "ok") {
     showToast("✅ Updated " + userId);
     loadUsersList();
@@ -5256,56 +5619,44 @@ async function adminUpdateUser(userId, status, clearDevice) {
 async function adminResetPassword(userId) {
   const newPass = prompt(`Enter new password for ${userId}:`);
   if (!newPass || newPass.trim().length < 4) return;
-  const res = await adminUsersPost({
-    action: "reset_password",
-    userId, newPassword: newPass.trim()
-  });
-  if (res.status === "ok") {
-    showToast(`✅ Password reset for ${userId}`);
-  } else {
-    showToast("❌ " + res.message);
-  }
+  const res = await callAppsScriptPOST({ action: "reset_password", userId, newPassword: newPass.trim() });
+  if (res.status === "ok") showToast(`✅ Password reset for ${userId}`);
+  else showToast("❌ " + res.message);
 }
 
 // ============================================================================
-// BUILT-IN DIAGNOSTICS TESTER
+// ADMIN-ONLY DIAGNOSTICS TESTER
 // ============================================================================
 function logDiag(text) {
   const el = document.getElementById("diagLog");
-  if (!el) return;
-  el.textContent = text;
+  if (el) el.textContent = text;
 }
 
 async function testGasPing() {
   saveCloudSettings();
   const url = getActiveGasUrl();
+  const session = getAuthSession();
   if (!url || url.includes("YOUR_DEPLOYED_SCRIPT_ID")) {
     return logDiag("❌ Error: No valid Google Apps Script URL configured yet.");
   }
   logDiag("⏳ Sending PING to: " + url + " ...");
   try {
-    const res = await fetch(`${url}?action=ping`);
+    const queryUser = encodeURIComponent(session?.userId || "");
+    const queryKey = encodeURIComponent(session?.password || "");
+    const res = await fetch(`${url}?action=ping&userId=${queryUser}&key=${queryKey}`);
     const data = await res.json();
     logDiag("✅ PING RESULT:\n" + JSON.stringify(data, null, 2));
   } catch (err) {
-    logDiag("❌ PING FAILED:\n" + err.toString() + "\n\nCheck: Who has access must be 'Anyone' and URL must end in /exec");
+    logDiag("❌ PING FAILED:\n" + err.toString());
   }
 }
 
 async function testGasUpload() {
   saveCloudSettings();
-  logDiag("⏳ Testing Drive upload (creating & trashing a test file)...");
+  logDiag("⏳ Testing Drive upload...");
   try {
-    const session = getAuthSession();
-    const res = await callAppsScriptPOST({
-      action: "test_upload",
-      adminUserId: session?.userId || ""
-    });
-    if (res.status === "ok") {
-      logDiag("✅ UPLOAD TEST PASSED:\n" + JSON.stringify(res, null, 2));
-    } else {
-      logDiag("❌ UPLOAD TEST REJECTED:\n" + JSON.stringify(res, null, 2));
-    }
+    const res = await callAppsScriptPOST({ action: "test_upload" });
+    logDiag((res.status === "ok" ? "✅ UPLOAD TEST PASSED:\n" : "❌ UPLOAD TEST REJECTED:\n") + JSON.stringify(res, null, 2));
   } catch (err) {
     logDiag("❌ UPLOAD TEST FAILED:\n" + err.toString());
   }
@@ -5313,17 +5664,16 @@ async function testGasUpload() {
 
 async function testGasPull() {
   saveCloudSettings();
-  const cfg = getCloudConfig();
-  const session = getAuthSession();
   const url = getActiveGasUrl();
+  const session = getAuthSession();
   if (!url || url.includes("YOUR_DEPLOYED_SCRIPT_ID")) {
     return logDiag("❌ Error: No valid Google Apps Script URL configured yet.");
   }
   logDiag("⏳ Testing PULL from Google Sheet...");
   try {
-    const queryKey = encodeURIComponent(session?.password || cfg.adminPassword || cfg.premiumKey);
     const queryUser = encodeURIComponent(session?.userId || "");
-    const res = await fetch(`${url}?action=pull&mode=${cfg.mode}&userId=${queryUser}&key=${queryKey}`);
+    const queryKey = encodeURIComponent(session?.password || "");
+    const res = await fetch(`${url}?action=pull&userId=${queryUser}&key=${queryKey}`);
     const data = await res.json();
     logDiag("✅ PULL RESULT:\n" + JSON.stringify({
       status: data.status,
@@ -5338,9 +5688,12 @@ async function testGasPull() {
 // Auto-apply saved role on load
 window.addEventListener("DOMContentLoaded", () => {
   const savedRole = localStorage.getItem("usg_manual_role");
-  if (savedRole) {
+  if (savedRole === "admin" || savedRole === "premium" || savedRole === "basic") {
     applyActiveRole(savedRole);
     document.getElementById("loginOverlay").classList.add("hidden");
+    if (savedRole === "admin") refreshNotifBadgeCount();
+  } else {
+    applyActiveRole("basic");
   }
 });
 
