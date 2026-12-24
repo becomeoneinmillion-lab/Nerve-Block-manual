@@ -568,6 +568,113 @@
     }
     .notif-item.resolved { opacity: 0.6; }
 
+  
+    /* ================================================================== */
+    /* COLLAPSIBLE LEFT SIDEBAR & MOBILE OPTIMIZATION                     */
+    /* ================================================================== */
+    .sidebar-toggle-btn {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+      padding: 6px 9px; font-size: 16px; line-height: 1; cursor: pointer; color: var(--text);
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .sidebar-toggle-btn:hover { background: var(--surface-alt); }
+
+    #sidebarBackdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      z-index: 390; display: none;
+    }
+    #sidebarBackdrop.open { display: block; }
+
+    #appSidebar {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 280px; max-width: 84vw;
+      background: var(--surface); border-right: 1px solid var(--border);
+      z-index: 400; display: flex; flex-direction: column;
+      transform: translateX(-100%); transition: transform 0.25s ease;
+      box-shadow: 4px 0 24px rgba(15, 23, 42, 0.14);
+    }
+    #appSidebar.open { transform: translateX(0); }
+
+    .sidebar-top {
+      padding: 16px 14px 12px; border-bottom: 1px solid var(--border);
+      background: var(--surface-alt); display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+    }
+    .sidebar-user-name { font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.25; }
+    .sidebar-user-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; text-transform: uppercase; font-weight: 700; }
+
+    .sidebar-search { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    .sidebar-search input { font-size: 12.5px; padding: 7px 10px; }
+
+    .sidebar-body { flex: 1; overflow-y: auto; padding: 8px 0; -webkit-overflow-scrolling: touch; }
+    .sb-region-group { margin-bottom: 4px; }
+    .sb-region-header {
+      padding: 8px 14px; font-size: 11.5px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.5px; color: var(--tab-active); cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+      user-select: none;
+    }
+    .sb-region-header:hover { background: var(--surface-alt); }
+    .sb-block-list { padding-left: 6px; }
+    .sb-block-list.collapsed { display: none; }
+    .sb-block-item {
+      padding: 7px 14px 7px 18px; font-size: 13px; color: var(--text);
+      cursor: pointer; border-left: 3px solid transparent; display: block;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .sb-block-item:hover { background: var(--surface-alt); color: var(--primary); }
+    .sb-block-item.active {
+      background: var(--surface-alt); border-left-color: var(--primary);
+      font-weight: 700; color: var(--primary);
+    }
+
+    .sidebar-footer {
+      padding: 12px 14px; border-top: 1px solid var(--border); background: var(--surface-alt);
+    }
+    .sb-premium-btn {
+      width: 100%; justify-content: center; padding: 10px; font-size: 13px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border: none; border-radius: 8px;
+      font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .sb-premium-btn:hover { opacity: 0.92; }
+
+    /* ================================================================== */
+    /* LA DOSE CALCULATOR & LAST PROTOCOL MODAL                           */
+    /* ================================================================== */
+    .calc-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+    .calc-table th, .calc-table td {
+      padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left;
+    }
+    .calc-table th { background: var(--surface-alt); font-size: 11.5px; text-transform: uppercase; color: var(--text-muted); }
+    .calc-dose-val { font-weight: 700; color: var(--primary); font-size: 14px; }
+    .calc-vol-val { font-weight: 600; color: var(--text); }
+    .last-box {
+      background: #fef2f2; border: 1px solid #fecaca; border-left: 4px solid #dc2626;
+      border-radius: 8px; padding: 12px 14px; margin-top: 14px; font-size: 12.5px; color: #7f1d1d;
+    }
+    [data-theme="dark"] .last-box {
+      background: #450a0a; border-color: #991b1b; color: #fecaca;
+    }
+    .last-box h4 { font-size: 13px; font-weight: 800; margin-bottom: 6px; color: #dc2626; text-transform: uppercase; }
+    [data-theme="dark"] .last-box h4 { color: #f87171; }
+    .last-box ol { padding-left: 18px; }
+    .last-box li { margin-bottom: 4px; line-height: 1.45; }
+
+    /* Mobile Header & Touch Optimization */
+    @media (max-width: 768px) {
+      header { padding: 8px 10px; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .brand h1 { font-size: 14.5px; max-width: 145px; }
+      .header-actions { gap: 5px; }
+      .header-actions button { padding: 5px 8px; font-size: 11.5px; }
+      .role-badge { font-size: 10px; padding: 2px 6px; }
+      .home-container { padding: 12px 12px; }
+      .region-title { font-size: 17.5px; }
+      .nysora-tab { padding: 11px 4px; font-size: 12px; }
+      .tab-pane { padding: 10px 10px; }
+      .stage-viewport { min-height: 230px; }
+      .clinical-bullets { padding: 12px 14px; }
+      .modal { padding: 16px; }
+      .calc-table th, .calc-table td { padding: 7px 6px; font-size: 12px; }
+    }
+
   </style>
 </head>
 <body>
@@ -655,9 +762,34 @@
   </div>
 </div>
 
+
+<!-- ====================================================================== -->
+<!-- COLLAPSIBLE LEFT SIDEBAR                                               -->
+<!-- ====================================================================== -->
+<div id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
+<aside id="appSidebar" aria-label="Nerve Blocks Navigation">
+  <div class="sidebar-top">
+    <div>
+      <div class="sidebar-user-name" id="sidebarUserName">Guest User</div>
+      <div class="sidebar-user-sub" id="sidebarUserRole">BASIC MODE</div>
+    </div>
+    <button class="sm" onclick="toggleSidebar(false)" title="Close sidebar">✕</button>
+  </div>
+  <div class="sidebar-search">
+    <input type="text" id="sidebarSearchInput" placeholder="Filter blocks..." oninput="renderSidebarBlocks()" />
+  </div>
+  <div class="sidebar-body" id="sidebarBlocksList"></div>
+  <div class="sidebar-footer">
+    <button class="sb-premium-btn" id="sidebarPremiumBtn" onclick="toggleSidebar(false); openUpgradeToPremium();">
+      ⭐ Click to Get Premium
+    </button>
+  </div>
+</aside>
+
 <header>
-  <div class="brand" onclick="showListView()">
-    <h1 id="appHeaderTitle">USG Blocks Manual</h1>
+  <div class="brand">
+    <button class="sidebar-toggle-btn" onclick="toggleSidebar()" title="Open Blocks Menu" aria-label="Toggle Menu">☰</button>
+    <h1 id="appHeaderTitle" onclick="showListView()" style="cursor:pointer;">USG Blocks Manual</h1>
   </div>
   <div class="header-actions">
     <span id="activeRoleBadge" class="role-badge basic">BASIC</span>
@@ -669,6 +801,7 @@
     <button class="admin-only" onclick="openCloudModal()" title="Central Cloud Sync & Diagnostics">☁️ Sync</button>
     <button class="premium-only" onclick="pullFromCloud()" title="Pull Central Repository">⬇️ Sync Repo</button>
     <button onclick="openLoginModal()" title="Sign In / Switch Account">⇄ Account</button>
+    <button onclick="openDoseCalcModal()" title="LA Max Dose Calculator & LAST Protocol">🧮 LA Calc</button>
     <button onclick="openSettingsModal()">⚙️ Settings</button>
     <button onclick="toggleTheme()" id="themeBtn" title="Toggle Theme">🌙</button>
   </div>
@@ -1168,6 +1301,54 @@
       <button class="sm" onclick="loadAdminNotifications()">↻ Refresh</button>
     </div>
     <div id="notifListContainer"></div>
+  </div>
+</div>
+
+
+<!-- MODAL: LOCAL ANAESTHETIC MAX DOSE CALCULATOR & LAST PROTOCOL -->
+<div class="modal-backdrop" id="doseCalcModal">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-header">
+      <h3>🧮 Local Anaesthetic Max Dose Calculator</h3>
+      <button class="sm" onclick="closeModal('doseCalcModal')">✕</button>
+    </div>
+
+    <div class="form-group">
+      <label>Patient Weight (kg)</label>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <input type="number" id="calcWeightInput" min="1" max="250" step="0.5" placeholder="Enter weight in kg (e.g., 70)" value="70" oninput="recalculateLaDoses()" />
+        <button class="sm" onclick="document.getElementById('calcWeightInput').value=''; recalculateLaDoses();">Clear</button>
+      </div>
+      <small style="color:var(--text-muted); display:block; margin-top:4px;">
+        Use Ideal/Lean Body Weight in obese patients. Calculated as single-drug maximum; reduce proportionally when combining local anaesthetics.
+      </small>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table class="calc-table">
+        <thead>
+          <tr>
+            <th>Drug & Conc.</th>
+            <th>Max Dose / kg</th>
+            <th>Max Total (mg)</th>
+            <th>Max Volume (mL)</th>
+          </tr>
+        </thead>
+        <tbody id="calcTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="last-box">
+      <h4>⚠️ LAST Protocol (Local Anaesthetic Systemic Toxicity)</h4>
+      <ol>
+        <li><strong>Stop injection immediately</strong> and call for help / Lipid Emulsion 20% rescue kit.</li>
+        <li><strong>Airway & Ventilation:</strong> Secure airway; give 100% O₂. Prevent hypoxia, hypercapnia, and acidosis.</li>
+        <li><strong>Seizure Control:</strong> Benzodiazepines (Midazolam 1–2 mg IV). Avoid Propofol if haemodynamically unstable.</li>
+        <li><strong>20% Lipid Emulsion Bolus:</strong> Give <strong>1.5 mL/kg IV</strong> over 1 min (~<span id="lastBolusMl">105</span> mL for <span id="lastWeightEcho">70</span> kg), followed by infusion <strong>0.25 mL/kg/min</strong> (~<span id="lastInfMl">17.5</span> mL/min). Repeat bolus up to 2× for persistent cardiovascular collapse; double infusion if unstable.</li>
+        <li><strong>ACLS Modifications:</strong> Small Epinephrine boluses (&le; 1 mcg/kg IV). <em>Avoid</em> Vasopressin, Calcium Channel Blockers, Beta-blockers, and Lignocaine.</li>
+        <li><strong>Max Lipid Dose:</strong> Approximately 10–12 mL/kg over the first 30 min. Monitor &ge; 6 hrs after cardiovascular stability.</li>
+      </ol>
+    </div>
   </div>
 </div>
 
@@ -5695,6 +5876,157 @@ window.addEventListener("DOMContentLoaded", () => {
   } else {
     applyActiveRole("basic");
   }
+});
+
+
+// ============================================================================
+// 11. COLLAPSIBLE LEFT SIDEBAR & LA DOSE CALCULATOR (+ LAST PROTOCOL)
+// ============================================================================
+function toggleSidebar(forceState) {
+  const sb = document.getElementById("appSidebar");
+  const bd = document.getElementById("sidebarBackdrop");
+  const shouldOpen = (typeof forceState === "boolean") ? forceState : !sb.classList.contains("open");
+  sb.classList.toggle("open", shouldOpen);
+  bd.classList.toggle("open", shouldOpen);
+  if (shouldOpen) {
+    updateSidebarUserHeader();
+    renderSidebarBlocks();
+  }
+}
+
+function updateSidebarUserHeader() {
+  const role = localStorage.getItem("usg_manual_role") || "basic";
+  const session = getAuthSession();
+  const savedName = (localStorage.getItem("usg_manual_doctor_name") || "").trim();
+
+  let displayName = "Guest User";
+  if (session && session.name) displayName = "Dr. " + session.name;
+  else if (savedName) displayName = "Dr. " + savedName;
+  else if (session && session.userId) displayName = session.userId;
+
+  const nameEl = document.getElementById("sidebarUserName");
+  const roleEl = document.getElementById("sidebarUserRole");
+  const premBtn = document.getElementById("sidebarPremiumBtn");
+
+  if (nameEl) nameEl.textContent = displayName;
+  if (roleEl) roleEl.textContent = role === "admin" ? "ADMIN ACCESS" : (role === "premium" ? "PREMIUM USER" : "BASIC USER");
+  if (premBtn) {
+    if (role === "admin") {
+      premBtn.textContent = "👑 Admin Mode Active";
+      premBtn.onclick = () => { toggleSidebar(false); openUsersModal(); };
+    } else if (role === "premium") {
+      premBtn.textContent = "✅ Premium Active • Sync Repo";
+      premBtn.onclick = () => { toggleSidebar(false); pullFromCloud(); };
+    } else {
+      premBtn.textContent = "⭐ Click to Get Premium";
+      premBtn.onclick = () => { toggleSidebar(false); openUpgradeToPremium(); };
+    }
+  }
+}
+
+function renderSidebarBlocks() {
+  const container = document.getElementById("sidebarBlocksList");
+  if (!container) return;
+  const query = (document.getElementById("sidebarSearchInput")?.value || "").toLowerCase().trim();
+  container.innerHTML = "";
+
+  for (const grp of REGION_GROUPS) {
+    const blocks = allBlocks
+      .filter(b => {
+        if (b.region !== grp.key) return false;
+        if (!query) return true;
+        return b.name.toLowerCase().includes(query) || (b.subregion || "").toLowerCase().includes(query);
+      })
+      .sort((a, b) => getBlockPriorityIndex(a.id) - getBlockPriorityIndex(b.id));
+
+    if (blocks.length === 0) continue;
+
+    const groupEl = document.createElement("div");
+    groupEl.className = "sb-region-group";
+
+    const listEl = document.createElement("div");
+    listEl.className = "sb-block-list";
+
+    const headerEl = document.createElement("div");
+    headerEl.className = "sb-region-header";
+    headerEl.innerHTML = `<span>${escapeHtml(grp.title)} (${blocks.length})</span><span>▾</span>`;
+    headerEl.onclick = () => {
+      listEl.classList.toggle("collapsed");
+      headerEl.lastElementChild.textContent = listEl.classList.contains("collapsed") ? "▸" : "▾";
+    };
+
+    blocks.forEach(b => {
+      const item = document.createElement("div");
+      const shortName = b.name.replace(" Brachial Plexus Block", "").replace(" Block", "");
+      item.className = "sb-block-item" + (b.id === currentBlockId ? " active" : "");
+      item.textContent = shortName;
+      item.title = b.name;
+      item.onclick = () => {
+        toggleSidebar(false);
+        openBlockDetail(b.id);
+      };
+      listEl.appendChild(item);
+    });
+
+    groupEl.appendChild(headerEl);
+    groupEl.appendChild(listEl);
+    container.appendChild(groupEl);
+  }
+}
+
+// Keep sidebar header synced whenever role changes
+const _origApplyActiveRole = applyActiveRole;
+applyActiveRole = function(role) {
+  _origApplyActiveRole(role);
+  updateSidebarUserHeader();
+};
+
+function openDoseCalcModal() {
+  openModal("doseCalcModal");
+  recalculateLaDoses();
+}
+
+function recalculateLaDoses() {
+  const rawW = parseFloat(document.getElementById("calcWeightInput").value);
+  const w = (!isNaN(rawW) && rawW > 0) ? rawW : 0;
+
+  // Standard maximum safe doses (mg/kg) & concentrations (mg/mL)
+  const drugs = [
+    { name: "Lignocaine 2% (Plain)", conc: 20, maxPerKg: 4.5, capMg: 300 },
+    { name: "Lignocaine 2% (with Adrenaline)", conc: 20, maxPerKg: 7.0, capMg: 500 },
+    { name: "Bupivacaine 0.5% (Plain)", conc: 5, maxPerKg: 2.0, capMg: 175 },
+    { name: "Bupivacaine 0.5% (with Adrenaline)", conc: 5, maxPerKg: 3.0, capMg: 225 },
+    { name: "Ropivacaine 0.5%", conc: 5, maxPerKg: 3.0, capMg: 250 },
+    { name: "Ropivacaine 0.2%", conc: 2, maxPerKg: 3.0, capMg: 250 }
+  ];
+
+  const tbody = document.getElementById("calcTableBody");
+  tbody.innerHTML = drugs.map(d => {
+    if (w <= 0) {
+      return `<tr><td><strong>${d.name}</strong></td><td>${d.maxPerKg} mg/kg</td><td>-</td><td>-</td></tr>`;
+    }
+    const calcMg = Math.min(w * d.maxPerKg, d.capMg);
+    const calcMl = calcMg / d.conc;
+    return `
+      <tr>
+        <td><strong>${d.name}</strong></td>
+        <td>${d.maxPerKg} mg/kg</td>
+        <td class="calc-dose-val">${calcMg.toFixed(0)} mg</td>
+        <td class="calc-vol-val">${calcMl.toFixed(1)} mL</td>
+      </tr>
+    `;
+  }).join("");
+
+  // Update LAST Protocol Lipid Emulsion 20% figures
+  document.getElementById("lastWeightEcho").textContent = w > 0 ? w.toFixed(0) : "-";
+  document.getElementById("lastBolusMl").textContent = w > 0 ? Math.min(w * 1.5, 100).toFixed(0) : "-";
+  document.getElementById("lastInfMl").textContent = w > 0 ? (w * 0.25).toFixed(1) : "-";
+}
+
+// Initialize sidebar state on DOM ready
+window.addEventListener("DOMContentLoaded", () => {
+  updateSidebarUserHeader();
+  recalculateLaDoses();
 });
 
 </script>
